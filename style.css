@@ -1299,3 +1299,59 @@ header{
     height: 20px !important;
   }
 }
+/* =====================================================
+   TIMER MELAYANG DI SEBELAH KANAN ATAS (DESKTOP & HP)
+   ===================================================== */
+#timer {
+  position: fixed !important;
+  top: 14px !important;
+  right: 18px !important;
+  left: auto !important; /* Batalkan posisi tengah/kiri lama */
+  transform: none !important;
+
+  /* Tampilan Kapsul Modern */
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: auto !important;
+  min-width: 80px !important;
+  height: 38px !important;
+  padding: 0 14px !important;
+  box-sizing: border-box !important;
+
+  /* Desain & Warna */
+  background: #ffffff !important;
+  color: #d32f2f !important; /* Warna angka merah */
+  font-size: 15px !important;
+  font-weight: bold !important;
+  letter-spacing: 1px !important;
+  border-radius: 999px !important; /* Membulat penuh / kapsul */
+  border: 2px solid #ef5350 !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15) !important;
+
+  z-index: 999999 !important; /* Berada di lapisan paling atas sejajar tombol panah */
+  pointer-events: auto !important;
+}
+
+/* Tambahkan ikon jam kecil di depan angka waktu */
+#timer::before {
+  content: "⏱️";
+  margin-right: 6px;
+  font-size: 14px;
+}
+
+/* Responsif untuk Layar HP */
+@media screen and (max-width: 768px) {
+  #timer {
+    top: 9px !important;
+    right: 12px !important;
+    height: 34px !important;
+    font-size: 13px !important;
+    padding: 0 10px !important;
+    min-width: 70px !important;
+  }
+  #timer::before {
+    margin-right: 4px;
+    font-size: 12px;
+  }
+}
