@@ -29,7 +29,37 @@ if (emailFromURL) {
 
 
 declareVariables();
+// ✅ Fungsi penolong agar dropdown kelas selalu terisi baik di Laptop maupun HP
+function pasangPaketAktifKeDropdown(namaPaket) {
+  const kelasInput = document.getElementById("kelas");
+  if (!kelasInput || !namaPaket) return;
 
+  const targetClean = namaPaket.trim().toUpperCase();
+
+  // 1. Cari apakah option sudah ada (secara fleksibel/case-insensitive)
+  let optDitemukan = Array.from(kelasInput.options).find(opt => 
+    opt.value.trim().toUpperCase() === targetClean ||
+    opt.textContent.trim().toUpperCase() === targetClean
+  );
+
+  // 2. KHUSUS HP: Jika belum ada (karena fetch spreadsheet belum selesai),
+  // buatkan langsung option-nya secara instan agar HP tidak gagal memilih!
+  if (!optDitemukan) {
+    optDitemukan = document.createElement("option");
+    optDitemukan.value = namaPaket.trim();
+    optDitemukan.textContent = namaPaket.trim();
+    kelasInput.appendChild(optDitemukan);
+  }
+
+  // 3. Paksa pilih option tersebut
+  optDitemukan.selected = true;
+  kelasInput.value = optDitemukan.value;
+
+  // 4. Muat mata pelajarannya & picu event
+  loadMapelList(optDitemukan.value);
+  kelasInput.dispatchEvent(new Event("change", { bubbles: true }));
+  kelasInput.dispatchEvent(new Event("input", { bubbles: true }));
+}
 async function loadKelasPeserta(email) {
 
   const kelasInput =
@@ -116,6 +146,10 @@ async function loadKelasPeserta(email) {
       kelasInput.appendChild(option);
 
     });
+    // ⬇️ TAMBAHKAN KODE INI SETELAH daftarPaket.forEach ⬇️
+    if (window.paketDipilih) {
+      pasangPaketAktifKeDropdown(window.paketDipilih);
+    }
 
     // ✅ Set value dan otomatis muat mata pelajarannya jika paket sudah dipilih
     if (window.paketDipilih) {
@@ -2256,20 +2290,15 @@ document.addEventListener("click", function (e) {
     )
     .forEach(el => el.style.display = "none");
 
-  // Tampilkan halaman
+  /// Tampilkan halaman
   if (bolehMasuk) {
 
     document
       .getElementById("identity-form")
       .style.display = "block";
 
-    // ✅ Set default dropdown kelas/paket sesuai tombol yang diklik
-    if (kelasInput && window.paketDipilih) {
-      kelasInput.value = window.paketDipilih;
-      loadMapelList(window.paketDipilih);
-      kelasInput.dispatchEvent(new Event("change"));
-      kelasInput.dispatchEvent(new Event("input"));
-    }
+    // ✅ Panggil fungsi penolong untuk langsung memilih paket di HP & Laptop
+    pasangPaketAktifKeDropdown(window.paketDipilih);
 
   } else {
 
