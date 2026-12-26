@@ -411,7 +411,7 @@ html, body {
     flex-wrap: wrap;
   }
  
-  #score, #timer {
+  #score {
     width: 45%;
     margin: 0;
     position: static;
@@ -1353,5 +1353,67 @@ header{
   #timer::before {
     margin-right: 4px;
     font-size: 12px;
+  }
+}
+/* =====================================================
+   TIMER MELAYANG DI KANAN ATAS (KHUSUS HP & DESKTOP)
+   ===================================================== */
+#timer {
+  position: fixed !important;
+  top: 12px !important;
+  right: 14px !important;
+  left: auto !important;
+  bottom: auto !important;
+  transform: none !important;
+
+  /* Ukuran & Tata Letak */
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: auto !important;
+  min-width: 75px !important;
+  height: 38px !important;
+  max-height: 38px !important;
+  padding: 0 12px !important;
+  margin: 0 !important;
+  box-sizing: border-box !important;
+
+  /* Gaya Visual */
+  background: #ffffff !important;
+  color: #d32f2f !important;
+  font-size: 14px !important;
+  font-weight: bold !important;
+  letter-spacing: 0.5px !important;
+  border-radius: 999px !important;
+  border: 2px solid #ef5350 !important;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25) !important;
+
+  /* Layer Prioritas */
+  z-index: 999999 !important;
+  pointer-events: auto !important;
+}
+
+#timer::before {
+  content: "⏱️";
+  margin-right: 4px;
+  font-size: 13px;
+}
+
+/* Penyesuaian Presisi untuk Layar HP */
+@media screen and (max-width: 768px) {
+  #timer {
+    top: 9px !important;
+    right: 10px !important;
+    height: 34px !important;
+    max-height: 34px !important;
+    min-width: 68px !important;
+    font-size: 12px !important;
+    padding: 0 8px !important;
+    border-width: 1.5px !important;
+  }
+
+  #timer::before {
+    margin-right: 3px;
+    font-size: 11px;
   }
 }
