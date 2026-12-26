@@ -1282,13 +1282,15 @@ function loadQuestion(index) {
   current = index;
   saveQuizState();
 
-  // 🟢 Nonaktifkan panah kiri di nomor 1, panah kanan di nomor terakhir
-  const floatPrev = document.getElementById("float-prev-btn");
-  const floatNext = document.getElementById("float-next-btn");
-  if (floatPrev && floatNext) {
-    floatPrev.disabled = (current <= 0);
-    floatNext.disabled = (current >= questions.length - 1);
+  // 🟢 Update tombol panah kiri & kanan
+  const btnPrev = document.getElementById("float-prev-btn");
+  const btnNext = document.getElementById("float-next-btn");
+  if (btnPrev && btnNext) {
+    btnPrev.disabled = (current <= 0); // Nomor 1 panah kiri mati
+    btnNext.disabled = (current >= questions.length - 1); // Nomor terakhir panah kanan mati
   }
+
+  // Reset tombol navigasi kotak...
 
   // Reset semua tombol navigasi
   document.querySelectorAll("#navigation button").forEach(btn => {
@@ -2644,24 +2646,23 @@ function resetDaftarPaket() {
   }
 
 }
-// Listener untuk tombol melayang Prev & Next
-document.addEventListener("DOMContentLoaded", () => {
-  const floatPrev = document.getElementById("float-prev-btn");
-  const floatNext = document.getElementById("float-next-btn");
 
-  if (floatPrev) {
-    floatPrev.addEventListener("click", () => {
-      if (current > 0) {
-        loadQuestion(current - 1);
-      }
-    });
-  }
 
-  if (floatNext) {
-    floatNext.addEventListener("click", () => {
-      if (current < questions.length - 1) {
-        loadQuestion(current + 1);
-      }
-    });
+// =====================================================
+// FUNGSI NAVIGASI MELAYANG (PREV & NEXT) GLOBAL
+// =====================================================
+window.prevSoal = function () {
+  if (typeof current !== "undefined" && current > 0) {
+    loadQuestion(current - 1);
   }
-});
+};
+
+window.nextSoal = function () {
+  if (
+    typeof current !== "undefined" &&
+    typeof questions !== "undefined" &&
+    current < questions.length - 1
+  ) {
+    loadQuestion(current + 1);
+  }
+};
