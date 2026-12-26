@@ -1281,10 +1281,20 @@ function shuffle(array) {
 function loadQuestion(index) {
   current = index;
   saveQuizState();
+
+  // 🟢 Nonaktifkan panah kiri di nomor 1, panah kanan di nomor terakhir
+  const floatPrev = document.getElementById("float-prev-btn");
+  const floatNext = document.getElementById("float-next-btn");
+  if (floatPrev && floatNext) {
+    floatPrev.disabled = (current <= 0);
+    floatNext.disabled = (current >= questions.length - 1);
+  }
+
   // Reset semua tombol navigasi
-document.querySelectorAll("#navigation button").forEach(btn => {
-  btn.classList.remove("active");
-});
+  document.querySelectorAll("#navigation button").forEach(btn => {
+    btn.classList.remove("active");
+  });
+
 
 // Tandai tombol soal yang sedang dibuka
 const navBtn = document.getElementById(`nav-btn-${index}`);
@@ -2634,3 +2644,24 @@ function resetDaftarPaket() {
   }
 
 }
+// Listener untuk tombol melayang Prev & Next
+document.addEventListener("DOMContentLoaded", () => {
+  const floatPrev = document.getElementById("float-prev-btn");
+  const floatNext = document.getElementById("float-next-btn");
+
+  if (floatPrev) {
+    floatPrev.addEventListener("click", () => {
+      if (current > 0) {
+        loadQuestion(current - 1);
+      }
+    });
+  }
+
+  if (floatNext) {
+    floatNext.addEventListener("click", () => {
+      if (current < questions.length - 1) {
+        loadQuestion(current + 1);
+      }
+    });
+  }
+});
