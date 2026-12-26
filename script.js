@@ -108,9 +108,20 @@ async function loadKelasPeserta(email) {
       option.value = paket;
       option.textContent = paket;
 
+      // ✅ Cek apakah sesuai dengan paket yang dipilih
+      if (window.paketDipilih && paket.toUpperCase() === window.paketDipilih.toUpperCase()) {
+        option.selected = true;
+      }
+
       kelasInput.appendChild(option);
 
     });
+
+    // ✅ Set value dan otomatis muat mata pelajarannya jika paket sudah dipilih
+    if (window.paketDipilih) {
+      kelasInput.value = window.paketDipilih;
+      loadMapelList(window.paketDipilih);
+    }
 
   } catch (err) {
 
@@ -707,13 +718,13 @@ function loadMapelList(kelas) {
     });
 }
 
-// Trigger saat kelas diubah (input atau blur)
-["input", "blur"].forEach(evt => {
+// Trigger saat kelas diubah (input, blur, atau change)
+["input", "blur", "change"].forEach(evt => {
   kelasInput.addEventListener(evt, () => {
     const selectedKelas = kelasInput.value.trim();
     if (selectedKelas) {
-    loadMapelList(selectedKelas);
-  }
+      loadMapelList(selectedKelas);
+    }
   });
 });
 
@@ -2251,6 +2262,14 @@ document.addEventListener("click", function (e) {
     document
       .getElementById("identity-form")
       .style.display = "block";
+
+    // ✅ Set default dropdown kelas/paket sesuai tombol yang diklik
+    if (kelasInput && window.paketDipilih) {
+      kelasInput.value = window.paketDipilih;
+      loadMapelList(window.paketDipilih);
+      kelasInput.dispatchEvent(new Event("change"));
+      kelasInput.dispatchEvent(new Event("input"));
+    }
 
   } else {
 
