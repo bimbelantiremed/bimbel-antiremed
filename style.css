@@ -1212,3 +1212,74 @@ header{
     display:block;
     margin:20px auto 0;
 }
+
+/* =====================================================
+   TOMBOL IKON PANAH BULAT MELAYANG (TENGAH ATAS)
+   ===================================================== */
+#floating-quiz-nav {
+  position: fixed;
+  top: 15px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  z-index: 99999;
+  pointer-events: auto;
+}
+
+#floating-quiz-nav button {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%; /* Membuat tombol bulat */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  background: linear-gradient(145deg, #2196f3, #1565c0);
+  border: 1.5px solid #0d47a1;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  transition: all 0.2s ease;
+  padding: 0;
+}
+
+#floating-quiz-nav button svg {
+  stroke: #ffffff;
+  pointer-events: none;
+}
+
+#floating-quiz-nav button:hover:not(:disabled) {
+  background: linear-gradient(145deg, #42a5f5, #1e88e5);
+  transform: translateY(-2px) scale(1.08);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+}
+
+#floating-quiz-nav button:active:not(:disabled) {
+  transform: translateY(1px) scale(0.96);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+}
+
+#floating-quiz-nav button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+  filter: grayscale(80%);
+  transform: none;
+  box-shadow: none;
+}
+
+/* Responsif untuk Layar HP */
+@media screen and (max-width: 768px) {
+  #floating-quiz-nav {
+    top: 10px;
+    gap: 10px;
+  }
+  #floating-quiz-nav button {
+    width: 38px;
+    height: 38px;
+  }
+  #floating-quiz-nav button svg {
+    width: 18px;
+    height: 18px;
+  }
+}
