@@ -2743,7 +2743,26 @@ document.addEventListener("DOMContentLoaded", () => {
 
 <!-- Halaman Kuis -->
 <div id="quiz-box" style="display:none;">
-<div class="top-bar">
+
+  <!-- 🟢 TOMBOL IKON PANAH MELAYANG DI TENGAH ATAS -->
+  <div id="floating-quiz-nav">
+    <button id="float-prev-btn" type="button" aria-label="Soal Sebelumnya" title="Sebelumnya">
+      <!-- Ikon Panah Kiri -->
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="15 18 9 12 15 6"></polyline>
+      </svg>
+    </button>
+
+    <button id="float-next-btn" type="button" aria-label="Soal Berikutnya" title="Berikutnya">
+      <!-- Ikon Panah Kanan -->
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="9 18 15 12 9 6"></polyline>
+      </svg>
+    </button>
+  </div>
+
+  <div class="top-bar">
+  
 <!-- Status Box (Timer dan Skor) - Di atas -->
 <div class="status-box">
 <div id="timer">00:00</div>
