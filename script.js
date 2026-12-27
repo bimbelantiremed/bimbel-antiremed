@@ -1,4 +1,42 @@
+// =====================================================
+// NAVIGASI SATU PINTU (HANYA 1 HALAMAN/FORM YANG TAMPIL)
+// =====================================================
+window.tampilkanHalaman = function(idTarget) {
+  // 1. Kumpulkan seluruh selektor halaman/form yang ada di aplikasi
+  const selectorSemuaHalaman = `
+    .halaman,
+    .halaman-konten,
+    .leaderboard-container,
+    #beranda,
+    #daftar-paket,
+    #konfirmasi-paket-page,
+    #metode-bayar-page,
+    #detail-pembayaran-page,
+    #konfirmasi-pembayaran-page,
+    #data-prestasi,
+    #login-page,
+    #signup-page,
+    #identity-form,
+    #quiz-box,
+    #leaderboard,
+    [data-belajar="1"]
+  `;
 
+  // 2. Sembunyikan SEMUA halaman tanpa terkecuali
+  document.querySelectorAll(selectorSemuaHalaman).forEach(el => {
+    el.style.display = "none";
+  });
+
+  // 3. Tampilkan HANYA SATU halaman yang dituju
+  const target = document.getElementById(idTarget);
+  if (target) {
+    // Khusus quiz-box menggunakan display flex, lainnya block
+    target.style.display = (idTarget === "quiz-box") ? "flex" : "block";
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  } else {
+    console.warn("Halaman tidak ditemukan:", idTarget);
+  }
+};
 // =====================================================
 // SESSION QUIZ
 // =====================================================
@@ -850,16 +888,22 @@ babInput.addEventListener("change", () => {
         if (matchedRow) {
   const jumlahSoal = belumOK ? "10" : (matchedRow["Jumlah Soal Per Paket"] || "");
   const paketKe = belumOK ? "1" : (matchedRow["Paket Ke"] || "");
- 
-  jumlahSoalInput.value = jumlahSoal;
+  const durasi = matchedRow["Durasi"] || "";
+
+  // 1. Ubah tipe menjadi text agar bisa menampilkan teks/huruf
+  jumlahSoalInput.type = "text";
+  durasiInput.type = "text";
+
+  // 2. Tambahkan teks "Butir Soal" dan "Menit"
+  jumlahSoalInput.value = jumlahSoal ? `${jumlahSoal} Butir Soal` : "";
   paketInput.value = paketKe;
-  durasiInput.value = matchedRow["Durasi"] || "";
- 
+  durasiInput.value = durasi ? `${durasi} Menit` : "";
+
   // 🔒 Disable input paket jika hanya 1 pilihan
   paketInput.disabled =
-  !window.isTrialMode &&
-  paketKe === "1";
- 
+    !window.isTrialMode &&
+    paketKe === "1";
+
 } else {
   jumlahSoalInput.value = "";
   paketInput.value = "";
@@ -1670,28 +1714,37 @@ function tampilkanLeaderboard() {
 
 document.addEventListener("DOMContentLoaded", () => {
   const exitBtn = document.getElementById("exit-btn");
-exitBtn.addEventListener("click", () => {
+  if (exitBtn) {
+    // Pastikan tombol aktif/bisa diklik
+    exitBtn.disabled = false;
 
+    exitBtn.addEventListener("click", (e) => {
+      e.preventDefault();
 
+      // Hentikan timer jika ada
+      if (typeof timerInterval !== "undefined") {
+        clearInterval(timerInterval);
+      }
 
-  // Hentikan timer jika ada
-  if (typeof timerInterval !== "undefined") {
-    clearInterval(timerInterval);
-  }
+      // Sembunyikan semua halaman dan modal
+      document
+        .querySelectorAll(
+          ".halaman, .halaman-konten, #identity-form, #quiz-box, #daftar-paket, #login-page, #signup-page, #metode-bayar-page, #leaderboard"
+        )
+        .forEach(el => {
+          el.style.display = "none";
+        });
 
-  // Sembunyikan semua halaman
-  document
-    .querySelectorAll(
-      ".halaman,.halaman-konten,#identity-form,#quiz-box"
-    )
-    .forEach(el => {
-      el.style.display = "none";
+      // Tampilkan Beranda
+      const beranda = document.getElementById("beranda");
+      if (beranda) {
+        beranda.style.display = "block";
+      }
+
+      // Scroll ke bagian atas layar
+      window.scrollTo({ top: 0, behavior: "smooth" });
     });
-
-  // Tampilkan Beranda
-  document.getElementById("beranda").style.display = "block";
-
-});
+  }
 });
 async function cekRiwayatKuis() {
   const url = "https://opensheet.elk.sh/1sW3Yw1Ge_6yibNqXXvpyIzGgzrOnMzIePfIjqCHbqM0/DATANILAI";
@@ -1960,41 +2013,7 @@ window.addEventListener("load", async () => {
     `Skor: ${score}`;
 
 });
-setInterval(() => {
 
-  const js =
-    document.getElementById("jumlahSoal");
-
-  const dr =
-    document.getElementById("durasi");
-
-  if (js.value && !js.dataset.done) {
-
-    js.dataset.value = js.value;
-
-    js.type = "text";
-
-    js.value =
-      js.dataset.value + " Butir Soal";
-
-    js.dataset.done = "1";
-
-  }
-
-  if (dr.value && !dr.dataset.done) {
-
-    dr.dataset.value = dr.value;
-
-    dr.type = "text";
-
-    dr.value =
-      dr.dataset.value + " Menit";
-
-    dr.dataset.done = "1";
-
-  }
-
-}, 300);
 document.addEventListener(
   "click",
   function(e){
@@ -2714,3 +2733,164 @@ window.nextSoal = function () {
     loadQuestion(current + 1);
   }
 };
+// =====================================================
+// KONFIGURASI WEB APP TESTIMONI ONLINE
+// =====================================================
+// ⚠️ GANTI URL DI BAWAH DENGAN URL WEB APP DARI TAHAP 1
+const URL_TESTIMONI_APP = "https://script.google.com/macros/s/AKfycbx1ab6VAhwyHn2sx6tY2WqgMGIS6xuNNQihk3MeLSxhLQUogtSPN3mXnZY2VftbrsW6/exec";
+
+// 1. Fungsi menampilkan elemen kartu testimoni ke layar
+function renderKartuTestimoni(data, posisiAtas = true) {
+  const grid = document.getElementById("daftar-kartu-testimoni");
+  if (!grid) return null;
+
+  const inisial = (data.nama || "U")
+    .split(" ")
+    .map((w) => w[0])
+    .slice(0, 2)
+    .join("")
+    .toUpperCase();
+
+  const card = document.createElement("div");
+  card.className = "testimoni-card";
+  card.innerHTML = `
+    <div class="testimoni-rating">${data.rating || "⭐⭐⭐⭐⭐"}</div>
+    <p class="testimoni-quote">"${data.pesan || ""}"</p>
+    <div class="testimoni-user">
+      <div class="testimoni-avatar" style="background: linear-gradient(135deg, #1976d2, #0d47a1);">${inisial}</div>
+      <div class="testimoni-info">
+        <h4>${data.nama}</h4>
+        <span>${data.sekolah || "Siswa"}</span>
+      </div>
+    </div>
+  `;
+
+  if (posisiAtas) {
+    grid.prepend(card);
+  } else {
+    grid.appendChild(card);
+  }
+
+  return card;
+}
+
+// 2. Fungsi memuat testimoni dari Spreadsheet secara Online
+async function muatTestimoniOnline() {
+  const grid = document.getElementById("daftar-kartu-testimoni");
+  if (!grid) return;
+
+  try {
+    const res = await fetch(URL_TESTIMONI_APP);
+    if (!res.ok) throw new Error("Gagal mengambil testimoni dari server");
+
+    const dataOnline = await res.json();
+
+    if (Array.isArray(dataOnline) && dataOnline.length > 0) {
+      // Bersihkan kartu bawaan lama agar tidak dobel
+      grid.innerHTML = "";
+
+      // Tampilkan dari yang paling baru (urutan terbalik)
+      dataOnline.reverse().forEach((item) => {
+        renderKartuTestimoni(item, false);
+      });
+
+      // Cadangkan ke cache lokal
+      localStorage.setItem("antiremed_testimoni_cache", JSON.stringify(dataOnline));
+    }
+  } catch (err) {
+    console.warn("Koneksi online gagal, memuat cache lokal...", err);
+    // Fallback: muat dari cache lokal jika internet lambat / offline
+    const cache = localStorage.getItem("antiremed_testimoni_cache");
+    if (cache) {
+      grid.innerHTML = "";
+      JSON.parse(cache).forEach((item) => renderKartuTestimoni(item, false));
+    }
+  }
+}
+
+// 3. Inisialisasi Form & Tombol
+document.addEventListener("DOMContentLoaded", () => {
+  // Ambil testimoni terbaru dari spreadsheet begitu halaman web dimuat
+  muatTestimoniOnline();
+
+  const btnBuka = document.getElementById("btn-buka-form-testi");
+  const btnTutup = document.getElementById("btn-tutup-form-testi");
+  const formBox = document.getElementById("kotak-form-testimoni");
+  const form = document.getElementById("form-testimoni");
+
+  if (!btnBuka || !formBox || !form) return;
+
+  // Buka Form
+  btnBuka.addEventListener("click", () => {
+    formBox.style.display = "block";
+    btnBuka.style.display = "none";
+
+    if (window.loggedInNama) {
+      document.getElementById("testi-nama").value = window.loggedInNama;
+    }
+    const asalSekolah = document.getElementById("sekolah")?.value;
+    if (asalSekolah) {
+      document.getElementById("testi-sekolah").value = asalSekolah;
+    }
+  });
+
+  // Tutup Form
+  btnTutup.addEventListener("click", () => {
+    formBox.style.display = "none";
+    btnBuka.style.display = "inline-flex";
+  });
+
+  // Kirim Testimoni ke Spreadsheet
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const submitBtn = form.querySelector('button[type="submit"]');
+    const teksAsli = submitBtn.innerHTML;
+
+    const dataBaru = {
+      nama: document.getElementById("testi-nama").value.trim(),
+      sekolah: document.getElementById("testi-sekolah").value.trim(),
+      rating: document.getElementById("testi-rating").value,
+      pesan: document.getElementById("testi-pesan").value.trim()
+    };
+
+    if (!dataBaru.nama || !dataBaru.pesan) {
+      alert("Harap isi nama dan pesan testimoni!");
+      return;
+    }
+
+    // Ubah status tombol saat mengirim
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = "⏳ Mengirim...";
+
+    try {
+      // Kirim via POST ke Google Apps Script
+      await fetch(URL_TESTIMONI_APP, {
+        method: "POST",
+        mode: "no-cors", // Menghindari kendala CORS pada Apps Script
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(dataBaru)
+      });
+
+      // Tampilkan langsung di layar pengguna saat itu juga
+      const cardBaru = renderKartuTestimoni(dataBaru, true);
+      cardBaru.style.border = "2px solid #00c853";
+
+      alert("✅ Testimoni Anda berhasil dikirim dan tersimpan di database!");
+
+      // Reset form & tutup
+      form.reset();
+      formBox.style.display = "none";
+      btnBuka.style.display = "inline-flex";
+
+      cardBaru.scrollIntoView({ behavior: "smooth", block: "center" });
+    } catch (err) {
+      console.error(err);
+      alert("⚠️ Gagal mengirim online. Testimoni hanya disimpan sementara di perangkat ini.");
+      renderKartuTestimoni(dataBaru, true);
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.innerHTML = teksAsli;
+    }
+  });
+});
