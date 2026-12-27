@@ -1342,3 +1342,142 @@ header{
     font-size: 11px;
   }
 }
+/* ✅ Pastikan wadah tombol sejajar horizontal */
+.button-container {
+  display: flex !important;
+  flex-direction: row !important;
+  justify-content: center !important;
+  align-items: center !important;
+  gap: 15px !important;
+  margin-top: 25px !important;
+  width: 100% !important;
+}
+
+/* ✅ Samakan ukuran, tinggi, dan hilangkan selisih margin */
+.button-container #exit-btn,
+.button-container #start-btn {
+  display: inline-flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  width: 160px !important;
+  height: 50px !important;
+  margin: 0 !important;             /* Menghilangkan margin yang bikin miring */
+  padding: 0 !important;
+  box-sizing: border-box !important;
+  font-size: 18px !important;
+  font-weight: bold !important;
+  border-radius: 999px !important;
+  line-height: normal !important;
+  vertical-align: middle !important;
+}
+/* ✅ Posisi tombol Kembali (kiri) & Log In (kanan) sejajar rata */
+.styled-login-form .button-container {
+  display: flex !important;
+  flex-direction: row !important;
+  justify-content: center !important;
+  align-items: center !important;
+  gap: 15px !important;
+  margin-top: 25px !important;
+  width: 100% !important;
+}
+
+.styled-login-form .button-container .main-button {
+  width: 150px !important;          /* Lebar pas untuk dua tombol berdampingan */
+  height: 48px !important;
+  margin: 0 !important;             /* Netralkan margin agar tidak miring */
+  padding: 0 !important;
+  box-sizing: border-box !important;
+  display: inline-flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  font-size: 16px !important;
+  font-weight: bold !important;
+  border-radius: 999px !important;
+}
+/* =====================================================
+   KUNCI NAVIGASI: SEMUA HALAMAN HANYA TAMPIL 1 PER 1
+   ===================================================== */
+.halaman,
+.halaman-konten,
+.leaderboard-container,
+#quiz-box,
+#identity-form,
+#leaderboard {
+  display: none;
+}
+.halaman,
+.halaman-konten,
+.leaderboard-container,
+#quiz-box,
+#identity-form,
+#leaderboard,
+#testimoni-page {
+  display: none;
+}
+/* Gaya Kotak Isian Testimoni */
+.testimoni-form-card {
+  max-width: 650px;
+  margin: 0 auto 30px auto;
+  background: #ffffff;
+  padding: 25px 30px;
+  border-radius: 16px;
+  border: 2px solid #b2dfdb;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+  animation: fadeIn 0.3s ease-in-out;
+}
+
+.form-group-testi {
+  margin-bottom: 14px;
+  text-align: left;
+}
+
+.form-group-testi label {
+  display: block;
+  margin-bottom: 6px;
+  color: #333;
+  font-size: 14px;
+}
+
+.form-group-testi input,
+.form-group-testi select,
+.form-group-testi textarea {
+  width: 100%;
+  padding: 10px 14px;
+  border: 1px solid #cfd8dc;
+  border-radius: 8px;
+  font-size: 14px;
+  font-family: inherit;
+  box-sizing: border-box;
+  outline: none;
+  transition: border 0.2s;
+}
+
+.form-group-testi input:focus,
+.form-group-testi select:focus,
+.form-group-testi textarea:focus {
+  border-color: #1976d2;
+  box-shadow: 0 0 6px rgba(25, 118, 210, 0.25);
+}
+/* Mengatur wadah agar avatar & nama sejajar ke samping */
+.testimoni-user {
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+  border-top: 1px solid #edf2f7;
+  padding-top: 12px;
+}
+
+/* Mengubah blok biru menjadi LINGKARAN KECIL 44px */
+.testimoni-avatar {
+  width: 44px !important;
+  height: 44px !important;
+  min-width: 44px !important;
+  max-width: 44px !important;
+  border-radius: 50% !important; /* Membuat bulat */
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-weight: bold !important;
+  color: white !important;
+  background: linear-gradient(135deg, #42a5f5, #1565c0) !important;
+}
