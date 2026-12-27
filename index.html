@@ -57,26 +57,26 @@
   </style>
 <script>
     document.addEventListener("DOMContentLoaded", function () {
-      const semuaHalaman = document.querySelectorAll(".halaman, .halaman-konten");
-      semuaHalaman.forEach(hal => hal.style.display = "none");
-      document.getElementById("beranda").style.display = "block";
+  // Buka beranda pertama kali
+  window.tampilkanHalaman("beranda");
 
-      document.querySelectorAll(".menu-link").forEach(link => {
-        link.addEventListener("click", function (e) {
-          e.preventDefault();
-          semuaHalaman.forEach(hal => hal.style.display = "none");
-          const target = this.getAttribute("data-target");
-          document.getElementById(target).style.display = "block";
-        });
-      });
-
-      document.querySelectorAll(".kembali-btn").forEach(btn => {
-        btn.addEventListener("click", function () {
-          semuaHalaman.forEach(hal => hal.style.display = "none");
-          document.getElementById("beranda").style.display = "block";
-        });
-      });
+  // Semua menu bertarget
+  document.querySelectorAll(".menu-link").forEach(link => {
+    link.addEventListener("click", function (e) {
+      e.preventDefault();
+      const target = this.getAttribute("data-target");
+      if (target) window.tampilkanHalaman(target);
     });
+  });
+
+  // Semua tombol kembali
+  document.querySelectorAll(".kembali-btn").forEach(btn => {
+    btn.addEventListener("click", function (e) {
+      e.preventDefault();
+      window.tampilkanHalaman("beranda");
+    });
+  });
+});
   </script>
 </head>
 <script>
@@ -152,13 +152,18 @@ document.addEventListener("DOMContentLoaded", () => {
 
       <!-- MENU TARGET -->
       <li class="dropdown">
-        <a href="#">Pencapaian</a>
+        <a href="#">Report</a>
         <ul class="dropdown-menu">
           <li><a class="menu-link" data-target="data-prestasi" href="#">Data Prestasi</a></li>
           <li><a class="menu-link" data-target="data-pembayaran" href="#">Data Pembayaran</a></li>
         </ul>
       </li>
-
+      <li class="dropdown">
+        <a href="#">Testimoni</a>
+        <ul class="dropdown-menu">
+          <li><a class="menu-link" data-target="testimoni-page" href="#">Testimoni Siswa</a></li>
+        </ul>
+      </li>
       
 
     </ul>
@@ -1097,8 +1102,116 @@ document.querySelectorAll(".menu-link").forEach(link => {
 </script>
 
 
+<!-- HALAMAN TESTIMONI -->
+<div class="halaman-konten" id="testimoni-page">
+  <div class="testimoni-container">
+    <h2>💬 Apa Kata Mereka Tentang Bimbel Antiremed?</h2>
+    <p style="text-align: center; color: #555; margin-bottom: 25px;">
+      Pengalaman nyata siswa dan orang tua yang telah belajar dan berlatih bersama <b>Bimbel Antiremed</b>.
+    </p>
 
+    <!-- TOMBOL UNTUK MEMBUKA FORM ISIAN -->
+    <div style="text-align: center; margin-bottom: 25px;">
+      <button type="button" class="main-button" id="btn-buka-form-testi" style="width: auto; padding: 12px 30px;">
+        ✍️ Tulis Testimoni Anda
+      </button>
+    </div>
 
+    <!-- ✍️ FORMULIR ISIAN TESTIMONI (Bisa Buka / Tutup) -->
+    <div id="kotak-form-testimoni" style="display: none;" class="testimoni-form-card">
+      <h3 style="color: #1565c0; margin-top: 0; text-align: center;">Tulis Pengalaman Belajar Anda</h3>
+      <form id="form-testimoni">
+        <div class="form-group-testi">
+          <label><b>Nama Lengkap:</b></label>
+          <input type="text" id="testi-nama" placeholder="Masukkan nama Anda..." required />
+        </div>
+
+        <div class="form-group-testi">
+          <label><b>Sekolah / Status:</b></label>
+          <input type="text" id="testi-sekolah" placeholder="Contoh: SMAN 1 Jakarta / Siswa Kelas 12" required />
+        </div>
+
+        <div class="form-group-testi">
+          <label><b>Rating Kepuasan:</b></label>
+          <select id="testi-rating" required>
+            <option value="⭐⭐⭐⭐⭐">⭐⭐⭐⭐⭐ (Sangat Puas - 5 Bintang)</option>
+            <option value="⭐⭐⭐⭐">⭐⭐⭐⭐ (Puas - 4 Bintang)</option>
+            <option value="⭐⭐⭐">⭐⭐⭐ (Cukup - 3 Bintang)</option>
+            <option value="⭐⭐">⭐⭐ (Kurang - 2 Bintang)</option>
+            <option value="⭐">⭐ (Sangat Kurang - 1 Bintang)</option>
+          </select>
+        </div>
+
+        <div class="form-group-testi">
+          <label><b>Pesan Testimoni:</b></label>
+          <textarea id="testi-pesan" rows="4" placeholder="Ceritakan pengalaman belajar, kemudahan soal, atau peningkatan nilai Anda..." required></textarea>
+        </div>
+
+        <div style="display: flex; justify-content: center; gap: 12px; margin-top: 15px;">
+          <button type="submit" class="main-button" style="width: 170px;">
+            🚀 Kirim
+          </button>
+          <button type="button" id="btn-tutup-form-testi" class="main-button" style="width: 140px; background: #78909c; border-color: #546e7a;">
+            Batal
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- DAFTAR KARTU TESTIMONI (GRID) -->
+    <div class="testimoni-grid" id="daftar-kartu-testimoni">
+      <!-- Card 1 -->
+      <div class="testimoni-card">
+        <div class="testimoni-rating">⭐⭐⭐⭐⭐</div>
+        <p class="testimoni-quote">
+          "Latihan soal di Bimbel Antiremed sangat mirip dengan tipe soal UTBK dan TKA. Pembahasannya sangat detail dan sistem perankingan nilainya bikin tambah semangat belajar tiap hari!"
+        </p>
+        <div class="testimoni-user">
+          <div class="testimoni-avatar">AP</div>
+          <div class="testimoni-info">
+            <h4>Aditya Pratama</h4>
+            <span>Siswa SMA - Kelas 12</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 2 -->
+      <div class="testimoni-card">
+        <div class="testimoni-rating">⭐⭐⭐⭐⭐</div>
+        <p class="testimoni-quote">
+          "Nilai ulangan harian matematika dan IPA saya naik drastis setelah rutin latihan paket soal di sini. Tampilan aplikasinya ringan dan gampang diakses lewat HP."
+        </p>
+        <div class="testimoni-user">
+          <div class="testimoni-avatar">NS</div>
+          <div class="testimoni-info">
+            <h4>Naila Salsabila</h4>
+            <span>Siswi SMP - Kelas 9</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 3 -->
+      <div class="testimoni-card">
+        <div class="testimoni-rating">⭐⭐⭐⭐⭐</div>
+        <p class="testimoni-quote">
+          "Laporan hasil kuis langsung dikirim otomatis ke nomor WhatsApp orang tua. Sangat transparan sehingga kami bisa memantau perkembangan belajar anak dari rumah."
+        </p>
+        <div class="testimoni-user">
+          <div class="testimoni-avatar">BS</div>
+          <div class="testimoni-info">
+            <h4>Budi Santoso</h4>
+            <span>Orang Tua Siswa SD</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tombol Kembali -->
+    <div style="text-align:center; margin-top: 35px;">
+      <button class="main-button kembali-btn" type="button">KEMBALI</button>
+    </div>
+  </div>
+</div>
 
 
 <!-- Halaman Login -->
@@ -1120,20 +1233,30 @@ document.querySelectorAll(".menu-link").forEach(link => {
   placeholder="Password"
   type="password"
 />
-<button class="main-button" type="submit">Log In</button>
-<button
-  class="main-button"
-  id="login-kembali"
-  type="button"
-  onclick="
-    document.querySelectorAll('.halaman,.halaman-konten')
-      .forEach(el=>el.style.display='none');
-    document.getElementById('beranda')
-      .style.display='block';
-  "
->
-  Kembali
-</button>
+
+<!-- WADAH TOMBOL (KEMBALI DI KIRI, LOG IN DI KANAN) -->
+<div class="button-container">
+  <!-- 1. Tombol Kembali (Kiri) -->
+  <button
+    class="main-button"
+    id="login-kembali"
+    type="button"
+    onclick="
+      document.querySelectorAll('.halaman,.halaman-konten')
+        .forEach(el=>el.style.display='none');
+      document.getElementById('beranda')
+        .style.display='block';
+    "
+  >
+    Kembali
+  </button>
+
+  <!-- 2. Tombol Log In (Kanan) -->
+  <button class="main-button" id="login-submit" type="submit">
+    Log In
+  </button>
+</div>
+
 </form>
 </div>
 <!-- CSS TOMBOL DIMENSI 3 -->
@@ -2674,13 +2797,15 @@ document.addEventListener(
 <script>
 document.addEventListener("DOMContentLoaded", () => {
   const loginLink = [...document.querySelectorAll('li a')].find(a => a.textContent.trim() === "Log in");
-  if (loginLink) {
-    loginLink.addEventListener("click", function(e) {
-      e.preventDefault();
-      document.querySelectorAll(".halaman, .halaman-konten").forEach(el => el.style.display = "none");
-      document.getElementById("login-page").style.display = "block";
-    });
-  }
+if (loginLink) {
+  loginLink.onclick = (e) => { e.preventDefault(); window.tampilkanHalaman("login-page"); };
+}
+
+// Klik menu Sign Up
+const signupLink = [...document.querySelectorAll('li a')].find(a => a.textContent.trim() === "Sign Up");
+if (signupLink) {
+  signupLink.onclick = (e) => { e.preventDefault(); window.tampilkanHalaman("signup-page"); };
+}
 
   const kembaliBtn = document.querySelector("#login-page .kembali-btn");
   if (kembaliBtn) {
@@ -2717,18 +2842,18 @@ document.addEventListener("DOMContentLoaded", () => {
 <select id="mapel"><option value="">Pilih Mata Pelajaran</option></select><br/>
 <select id="bab"><option value="">Memuat daftar bab...</option></select><br/>
 <select id="paket"><option value="">Pilih Paket</option></select><br/>
-<input id="jumlahSoal" min="1" placeholder="Jumlah Soal" readonly="" type="number"/><br/>
-<input id="durasi" min="1" placeholder="Durasi (menit)" readonly="" type="number"/><br/>
+<input id="jumlahSoal" min="1" placeholder="Jumlah Soal" readonly="" type="text"/><br/>
+<input id="durasi" min="1" placeholder="Durasi (menit)" readonly="" type="text"/><br/>
 
 <input id="password" type="password" style="display:none;">
 <span id="password-message" style="color: red; font-weight: bold;"></span><br/>
 <div class="button-container">
 
-  <button disabled id="exit-btn">
+  <button type="button" id="exit-btn" class="main-button">
     Kembali
   </button>
 
-  <button id="start-btn">
+  <button type="button" id="start-btn" class="main-button">
     Mulai
   </button>
 
@@ -2926,8 +3051,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
     <label><input type="checkbox" id="toggle-password"> Tampilkan Password</label><br/><br/>
     <label>Whatsapp untuk kirim hasil kuis. Format : 6281234567890</label><br/><br/>
-    <input id="signup-wa-ayah" placeholder="WA Ayah" type="text" /><div id="wa-ayah-info" class="info"></div>
-    <input id="signup-wa-ibu" placeholder="WA Ibu" type="text" /><div id="wa-ibu-info" class="info"></div>
+    <input id="signup-wa-ayah" placeholder="WA Guru" type="text" /><div id="wa-ayah-info" class="info"></div>
+    <input id="signup-wa-ibu" placeholder="WA Ayah/Ibu" type="text" /><div id="wa-ibu-info" class="info"></div>
     <input id="signup-wa-anak" placeholder="WA Siswa" type="text" /><div id="wa-anak-info" class="info"></div><br/>
 
     <label><input type="checkbox" id="setuju-syarat"> Saya menyetujui syarat & ketentuan</label><br/>
