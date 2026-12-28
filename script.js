@@ -791,7 +791,7 @@ function loadMapelList(kelas) {
 }
 
 // Trigger saat kelas diubah (input, blur, atau change)
-["input", "blur", "change"].forEach(evt => {
+["change"].forEach(evt => {
   kelasInput.addEventListener(evt, () => {
     const selectedKelas = kelasInput.value.trim();
     if (selectedKelas) {
