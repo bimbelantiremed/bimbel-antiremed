@@ -350,7 +350,7 @@ alert(
 
 Selamat datang ${user.nama}
 
-Silakan klik menu Belajar atau menu Beli Paket`
+Silakan klik menu Quiz untuk belajar atau menu Paket untuk pembelian`
 );
 
   window.loggedInEmail =
@@ -1538,6 +1538,10 @@ function updateTimer(seconds) {
 function showSummary() {
   const selesai = new Date();
   const durasiMenit = Math.round((selesai - startTime) / 60000);
+  
+  // Format Tanggal (Contoh: 28/12/2026) dan Jam (Contoh: 21.53 WIB)
+  const tanggalSelesai = selesai.toLocaleDateString("id-ID");
+  const jamSelesai = selesai.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }) + " WIB";
   const waktuSelesai = selesai.toLocaleString("id-ID");
 
   const jumlahSoal = questions.length;
@@ -1582,36 +1586,37 @@ function showSummary() {
           const nomorIbu = peserta["WA Ibu"];
           const nomorAnak = peserta["WA Anak"];
 
-const pesan = 
-`📋 *Laporan Hasil Kuis*
-Halo ${dataHasil.nama}...
+// Perhatikan penggunaan tiga backtick (```) di awal dan akhir teks agar sejajar
+const pesan = `📋 *Laporan Hasil Kuis*
+Halo *${dataHasil.nama}*...
 
 Berikut hasil kuis yang Ananda kerjakan:
 
-*🧾 Paket Soal*
+\`\`\`
+🧾 PAKET SOAL
+${dataHasil.kelas}
+Mapel : ${dataHasil.mapel}
+Topik : ${dataHasil.bab}
+Paket : ${dataHasil.paket}
 
-Kelas           : ${dataHasil.kelas}
-Mapel           : ${dataHasil.mapel}
-Bab             : ${dataHasil.bab}
-Paket           : ${dataHasil.paket}
-
-*📈 Hasil Kuis*
-Jumlah Soal     : ${dataHasil.jumlah_soal}
-Benar           : ${dataHasil.benar}
-Salah           : ${dataHasil.salah}
-Nilai           : ${dataHasil.nilai}/100
-Selesai         : ${dataHasil.waktu_selesai}
-Durasi          : ${dataHasil.durasi} menit
+📈 HASIL KUIS
+Soal  : ${dataHasil.jumlah_soal} butir
+Benar : ${dataHasil.benar}
+Salah : ${dataHasil.salah}
+Nilai : ${dataHasil.nilai}/100
+Waktu : ${durasiMenit} menit
+Tgl   : ${tanggalSelesai}
+Jam   : ${jamSelesai}
+\`\`\`
 
 🎉 Terima kasih telah mengikuti kuis ini.
-
-- TEAM BIMBEL ANTIREMED`;
+- TEAM ANTIREMED`;
 
           const kirimWA = (nomor) => {
           if (!nomor) return Promise.resolve();
           const form = new FormData();
-          form.append("appkey", "a16356e4-75ea-49ed-acf5-ce26ff3bd27e");
-          form.append("authkey", "sHSu8mF0UwmKtbm5Zuvb4JgUF9Bvj9BvcaT1MtHsexywLXhlx8");
+          form.append("appkey", "6b34474e-1b91-4142-be10-bee2370485de");
+          form.append("authkey", "xA8fwZL9XESPEGpxnZmglU7omPps5MMRPQDleJE1tyBNQE6Yt9");
           form.append("to", nomor);
           form.append("message", pesan);
           return fetch("https://app.wapanels.com/api/create-message", {
@@ -2893,4 +2898,5 @@ document.addEventListener("DOMContentLoaded", () => {
       submitBtn.innerHTML = teksAsli;
     }
   });
+  
 });
