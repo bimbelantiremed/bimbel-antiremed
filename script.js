@@ -2072,29 +2072,50 @@ document.addEventListener(
 
   }
 );
-async function loadMenuBelajar() {
+// =========================================================
+// PALET WARNA & IKON DINAMIS UNTUK SUBMENU QUIZ
+// =========================================================
+const PALETTE_QUIZ = [
+  { grad: "grad-indigo", icon: "📘" },
+  { grad: "grad-emerald", icon: "🌱" },
+  { grad: "grad-purple", icon: "🚀" },
+  { grad: "grad-orange", icon: "🎯" },
+  { grad: "grad-cyan", icon: "💡" },
+  { grad: "grad-rose", icon: "⭐" },
+  { grad: "grad-amber", icon: "🏆" }
+];
 
+function getQuizItemStyle(nama, index) {
+  const n = (nama || "").toUpperCase();
+  let icon = "📚";
+  if (n.includes("SD")) icon = "🎒";
+  else if (n.includes("SMP")) icon = "📘";
+  else if (n.includes("SMA") || n.includes("SMK")) icon = "🎓";
+  else if (n.includes("UTBK") || n.includes("SNBT") || n.includes("PTN")) icon = "🏆";
+  else if (n.includes("TKA")) icon = "🎯";
+  else if (n.includes("TRYOUT")) icon = "📝";
+  else if (n.includes("KEDINASAN")) icon = "🏛️";
+  else if (n.includes("TRIAL")) icon = "🎁";
+  
+  const pal = PALETTE_QUIZ[index % PALETTE_QUIZ.length];
+  return { grad: pal.grad, icon: icon };
+}
+
+async function loadMenuBelajar() {
   const menu = document.getElementById("menu-belajar-dinamis");
   if (!menu) return;
 
   try {
-
-    // ==========================
-    // DATA MAPEL
-    // ==========================
+    // 1. Data Mapel
     const resData = await fetch(
       "https://opensheet.elk.sh/1DKNM74sV4SAVkOPmeSfCvQWmUxY8RDVrPmW6yuyi6Ww/Sheet1"
     );
-
     const data = await resData.json();
 
-    // ==========================
-    // DATA URUTAN MENU
-    // ==========================
+    // 2. Data Urutan Menu
     const resUrutan = await fetch(
       "https://opensheet.elk.sh/1XJxNFOri1o1ywVQynZRObZ5xJfXy3YfdQL0nuMJXa6g/Sheet1"
     );
-
     const urutan = await resUrutan.json();
 
     menu.innerHTML = "";
@@ -2105,9 +2126,9 @@ async function loadMenuBelajar() {
       .forEach(el => el.remove());
 
     const sudahAda = new Set();
+    let counter = 0;
 
     urutan.forEach(row => {
-
       const nama = (Object.values(row)[0] || "").trim();
 
       if (!nama) return;
@@ -2115,104 +2136,88 @@ async function loadMenuBelajar() {
       if (sudahAda.has(nama)) return;
 
       sudahAda.add(nama);
+      counter++;
 
-      const id =
-        "belajar-" +
-        nama.replace(/\s+/g, "-").toLowerCase();
+      const id = "belajar-" + nama.replace(/\s+/g, "-").toLowerCase();
+      const styleInfo = getQuizItemStyle(nama, counter);
 
-      // ========= MENU =========
+      // ========= SUBMENU DINAMIS DENGAN IKON & GRADASI =========
       menu.innerHTML += `
         <li>
           <a href="#"
-             class="menu-belajar"
+             class="sub-link menu-belajar"
              data-target="${id}">
-             ${nama}
+             <div class="sub-icon-box ${styleInfo.grad}">
+               <span>${styleInfo.icon}</span>
+             </div>
+             <div class="sub-content">
+               <span class="sub-title">${nama}</span>
+               <span class="sub-desc">Latihan soal & pembahasan</span>
+             </div>
+             <span class="sub-arrow">›</span>
           </a>
         </li>
       `;
 
-      // ========= TOMBOL KELAS =========
-      const tombol =
-  [...new Set(
-    data
-      .filter(r =>
-        (Object.values(r)[1] || "")
-          .toString()
-          .trim() === nama
-      )
-      .map(r =>
-        (Object.values(r)[2] || "").toString().trim()
-      )
-  )]
-  .filter(Boolean)
-  .sort((a, b) =>
-    a.localeCompare(b, "id", {
-      numeric: true,
-      sensitivity: "base"
-    })
-  )
-  .map(item => `
-    <button
-      class="tombol-3d"
-      data-paket="${item}">
-      ${item}
-    </button>
-  `)
-  .join("");
+      // ========= TOMBOL KELAS DI DALAM HALAMAN =========
+      const tombol = [...new Set(
+        data
+          .filter(r => (Object.values(r)[1] || "").toString().trim() === nama)
+          .map(r => (Object.values(r)[2] || "").toString().trim())
+      )]
+      .filter(Boolean)
+      .sort((a, b) => a.localeCompare(b, "id", { numeric: true, sensitivity: "base" }))
+      .map(item => `
+        <button class="tombol-3d" data-paket="${item}">
+          ${item}
+        </button>
+      `)
+      .join("");
 
-      const halaman =
-        document.createElement("div");
-
+      const halaman = document.createElement("div");
       halaman.className = "halaman-konten";
       halaman.dataset.belajar = "1";
       halaman.id = id;
 
       halaman.innerHTML = `
         <h2>${nama}</h2>
-
         <div class="tombol-kelas-container grid-kelas">
           ${tombol}
         </div>
-
-        <button class="kembali-btn">
-          KEMBALI
-        </button>
+        <button class="kembali-btn">KEMBALI</button>
       `;
 
       document.body.appendChild(halaman);
-
     });
 
     await updateInfoPaketTombol();
 
-    document.querySelectorAll(".menu-belajar")
-      .forEach(link => {
-
-        link.onclick = function(e) {
-
-          e.preventDefault();
-
-          document
-            .querySelectorAll(
-              ".halaman,.halaman-konten,#identity-form,#login-page,#signup-page,#metode-bayar-page,#quiz-box,#leaderboard"
-            )
-            .forEach(el => el.style.display = "none");
-
-          document
-            .getElementById(this.dataset.target)
-            .style.display = "block";
-
-        };
-
-      });
+    // Event Klik Submenu Belajar
+    document.querySelectorAll(".menu-belajar").forEach(link => {
+      link.onclick = function(e) {
+        e.preventDefault();
+        const targetId = this.dataset.target;
+        if (targetId && typeof window.tampilkanHalaman === "function") {
+          window.tampilkanHalaman(targetId);
+        }
+        document.querySelectorAll(".dropdown.open").forEach(d => d.classList.remove("open"));
+      };
+    });
 
   } catch (err) {
-
     console.error("loadMenuBelajar:", err);
-    alert("Gagal memuat menu belajar.");
-
+    menu.innerHTML = `
+      <li>
+        <a href="#" class="sub-link">
+          <div class="sub-icon-box grad-rose"><span>⚠️</span></div>
+          <div class="sub-content">
+            <span class="sub-title">Gagal Memuat</span>
+            <span class="sub-desc">Periksa koneksi internet</span>
+          </div>
+        </a>
+      </li>
+    `;
   }
-
 }
 
 document.addEventListener(
@@ -2335,278 +2340,155 @@ document.addEventListener("click", function (e) {
   }
 
 });
+// =========================================================================
+// PERCANTIK KOTAK KELAS SUB MENU QUIZ DENGAN WARNA, IKON & EFEK MODERN
+// =========================================================================
 async function updateInfoPaketTombol() {
-
-  const email =
-  (window.loggedInEmail || "")
-    .trim()
-    .toLowerCase();
+  const email = (window.loggedInEmail || "").trim().toLowerCase();
 
   try {
+    // 1. Ambil Data Pendukung dari Spreadsheet
+    const [resHarga, resStatus, resMapel, resPaket] = await Promise.all([
+      fetch("https://opensheet.elk.sh/1kAxPCGnlXmoz2U8RjoZ1pZCNOHXsWroBte9nVkZMwvg/Sheet1"),
+      fetch("https://opensheet.elk.sh/15rUUAyWjGOMrT3Nz1hEbBQgn1OYY0OB-xUx4hHOcnfQ/Sheet2"),
+      fetch("https://opensheet.elk.sh/1DKNM74sV4SAVkOPmeSfCvQWmUxY8RDVrPmW6yuyi6Ww/Sheet1"),
+      fetch("https://opensheet.elk.sh/1XzRacvaoHIZsvEqvoUhm4Knm97wEKIvBjjfl4vihxTI/Sheet4")
+    ]);
 
-    const email =
-  (window.loggedInEmail || "")
-    .trim()
-    .toLowerCase();
+    const [dataHarga, dataStatus, dataMapel, dataPaket] = await Promise.all([
+      resHarga.json(),
+      resStatus.json(),
+      resMapel.json(),
+      resPaket.json()
+    ]);
 
-    // ====================
-    // HARGA PAKET
-    // ====================
+    // 2. Format Setiap Kotak Kelas (.tombol-3d)
+    document.querySelectorAll(".tombol-3d").forEach(btn => {
+      const namaPaket = (btn.dataset.paket || "").trim();
+      const targetClean = namaPaket.toUpperCase();
 
-    const resHarga = await fetch(
-      "https://opensheet.elk.sh/1kAxPCGnlXmoz2U8RjoZ1pZCNOHXsWroBte9nVkZMwvg/Sheet1"
-    );
+      // Cek Status Keaktifan Siswa
+      const rowsPaket = dataStatus.filter(r =>
+        (r.Email || "").trim().toLowerCase() === email &&
+        (r.Paket || "").trim().toUpperCase() === targetClean
+      );
 
-    const dataHarga =
-      await resHarga.json();
+      const statusRow = rowsPaket.sort((a, b) => new Date(b.Tanggal) - new Date(a.Tanggal))[0];
+      const isAktif = (
+        email &&
+        statusRow &&
+        (statusRow.Keaktifan || "").trim().toUpperCase() === "AKTIF" &&
+        (statusRow.Permission || "").trim().toUpperCase() === "OK"
+      );
+      const status = isAktif ? "OK" : "BELI PAKET";
 
-    // ====================
-    // STATUS PAKET
-    // ====================
+      // Ambil Harga dari Spreadsheet
+      const hargaRow = dataHarga.find(r =>
+        (Object.values(r)[1] || "").toString().trim().toUpperCase() === targetClean
+      );
+      const starter = hargaRow ? Object.values(hargaRow)[3] : "-";
+      const premium = hargaRow ? Object.values(hargaRow)[4] : "-";
+      const ultimate = hargaRow ? Object.values(hargaRow)[5] : "-";
 
-    const resStatus = await fetch(
-      "https://opensheet.elk.sh/15rUUAyWjGOMrT3Nz1hEbBQgn1OYY0OB-xUx4hHOcnfQ/Sheet2"
-    );
+      // Hitung Pelajaran & Paket Soal
+      const jumlahPelajaran = dataMapel.filter(r => {
+        const f3 = (r["Folder Level 3"] || Object.values(r)[2] || "").toString().trim().toUpperCase();
+        const file = (r["Nama File"] || Object.values(r)[3] || "").toString().trim();
+        return f3 === targetClean && file !== "";
+      }).length;
 
-    const dataStatus =
-      await resStatus.json();
+      const rowPaket = dataPaket.find(r =>
+        (Object.values(r)[0] || "").toString().trim().toUpperCase() === targetClean
+      );
+      const jumlahPaket = rowPaket ? Number(Object.values(rowPaket)[1] || 0) : 0;
 
-    // ====================
-    // DATA PELAJARAN
-    // ====================
+      // Deteksi Warna & Ikon Jenjang Berdasarkan Nama
+      let temaJenjang = "card-tema-umum";
+      let ikonJenjang = "📚";
+      let labelTingkat = "Kuis Pilihan";
 
-    const resMapel = await fetch(
-      "https://opensheet.elk.sh/1DKNM74sV4SAVkOPmeSfCvQWmUxY8RDVrPmW6yuyi6Ww/Sheet1"
-    );
+      if (
+        targetClean.includes("SMA") || targetClean.includes("SMK") || 
+        /\b(KELAS|KLS)\s*(10|11|12|X|XI|XII)\b/.test(targetClean) || /\b(10|11|12)\s*(SMA|SMK)\b/.test(targetClean)
+      ) {
+        temaJenjang = "card-tema-sma";
+        ikonJenjang = "🎓";
+        labelTingkat = "SMA / SMK (Kelas 10 - 12)";
+      } else if (
+        targetClean.includes("SMP") || /\b(KELAS|KLS)\s*(7|8|9|VII|VIII|IX)\b/.test(targetClean) || /\b(7|8|9)\s*SMP\b/.test(targetClean)
+      ) {
+        temaJenjang = "card-tema-smp";
+        ikonJenjang = "📘";
+        labelTingkat = "SMP (Kelas 7 - 9)";
+      } else if (
+        targetClean.includes("SD") || targetClean.includes("BERHITUNG") || targetClean.includes("MEMBACA") || 
+        targetClean.includes("BACA") || targetClean.includes("PENJUMLAHAN") || targetClean.includes("PERKALIAN") || 
+        /\b(KELAS|KLS)\s*([1-6]|I|II|III|IV|V|VI)\b/.test(targetClean) || /\b([1-6])\s*SD\b/.test(targetClean)
+      ) {
+        temaJenjang = "card-tema-sd";
+        ikonJenjang = "🎒";
+        labelTingkat = "SD (Kelas 1 - 6)";
+      } else if (targetClean.includes("UTBK") || targetClean.includes("SNBT") || targetClean.includes("TKA") || targetClean.includes("PTN")) {
+        temaJenjang = "card-tema-utbk";
+        ikonJenjang = "🏆";
+        labelTingkat = "Ujian Seleksi & PTN";
+      } else if (targetClean.includes("INGGRIS") || targetClean.includes("ENGLISH")) {
+        temaJenjang = "card-tema-inggris";
+        ikonJenjang = "🇬🇧";
+        labelTingkat = "Bahasa Inggris";
+      }
 
-    const dataMapel =
-      await resMapel.json();
-    // ====================
-    // DATA JUMLAH PAKET
-    // ====================
+      btn.className = `tombol-3d card-kelas-modern ${temaJenjang} ${isAktif ? "status-aktif" : "status-beli"}`;
+      btn.dataset.status = status;
+      btn.dataset.paket = namaPaket;
 
-    const resPaket = await fetch(
-      "https://opensheet.elk.sh/1XzRacvaoHIZsvEqvoUhm4Knm97wEKIvBjjfl4vihxTI/Sheet4"
-    );
-
-const dataPaket =
-  await resPaket.json();
-  console.log("dataPaket", dataPaket);
-    // ====================
-    // LOOP TOMBOL
-    // ====================
-
-    document
-      .querySelectorAll(".tombol-3d")
-      .forEach(btn => {
-
-        const namaPaket =
-  btn.dataset.paket || "";
-
-        // ====================
-        // STATUS
-        // ====================
-
-        const rowsPaket =
-  dataStatus.filter(r =>
-
-    (r.Email || "")
-      .trim()
-      .toLowerCase() === email
-
-    &&
-
-    (r.Paket || "")
-      .trim()
-      .toUpperCase()
-
-    ===
-
-    namaPaket.toUpperCase()
-
-  );
-
-const statusRow =
-  rowsPaket.sort(
-    (a,b) =>
-      new Date(b.Tanggal) -
-      new Date(a.Tanggal)
-  )[0];
-        const status =
-  (
-    email &&
-    statusRow &&
-    (statusRow.Keaktifan || "")
-      .trim()
-      .toUpperCase() === "AKTIF" &&
-    (statusRow.Permission || "")
-      .trim()
-      .toUpperCase() === "OK"
-  )
-    ? "OK"
-    : "BELI PAKET";
-
-        // ====================
-        // HARGA
-        // ====================
-
-        const hargaRow =
-          dataHarga.find(r =>
-
-            (Object.values(r)[1] || "")
-              .toString()
-              .trim()
-              .toUpperCase()
-
-            ===
-
-            namaPaket.toUpperCase()
-
-          );
-
-        const starter =
-          hargaRow
-            ? Object.values(hargaRow)[3]
-            : "-";
-
-        const premium =
-          hargaRow
-            ? Object.values(hargaRow)[4]
-            : "-";
-
-        const ultimate =
-          hargaRow
-            ? Object.values(hargaRow)[5]
-            : "-";
-
-        // ====================
-        // JUMLAH PELAJARAN
-        // ====================
-
-        const jumlahPelajaran =
-          dataMapel.filter(r =>
-
-            (r["Folder Level 3"] || "")
-              .trim()
-              .toUpperCase()
-
-            ===
-
-            namaPaket.toUpperCase()
-
-            &&
-
-            (r["Nama File"] || "")
-              .trim() !== ""
-
-          ).length;
-          // ====================
-// JUMLAH PAKET
-// ====================
-
-const rowPaket =
-  dataPaket.find(r =>
-
-    (Object.values(r)[0] || "")
-      .toString()
-      .trim()
-      .toUpperCase()
-
-    ===
-
-    namaPaket.toUpperCase()
-
-  );
-
-const jumlahPaket =
-  rowPaket
-    ? Number(
-        Object.values(rowPaket)[1] || 0
-      )
-    : 0;
-        // ====================
-        // TAMPILKAN
-        // ====================
-        btn.dataset.status = status;
-        btn.dataset.paket = namaPaket;
-        btn.innerHTML = `
-
-          <div class="judul-kelas">
-
-             🎓 ${namaPaket}
-
-            
-
-          </div>
-
-          <div class="harga-kelas">
-
-                    <div>
-          📚 ${jumlahPelajaran} Pelajaran
+      btn.innerHTML = `
+        <!-- Badge Kategori Jenjang -->
+        <div class="card-jenjang-pill">
+          <span>${ikonJenjang}</span>
+          <span>${labelTingkat}</span>
         </div>
 
-        <div>
-          📦 ${jumlahPaket} Paket
+        <!-- Header: Ikon & Judul Kelas -->
+        <div class="card-kelas-head">
+          <div class="card-icon-squircle">${ikonJenjang}</div>
+          <div class="judul-kelas">${namaPaket}</div>
         </div>
 
-            <div>
-              Starter :
-              ${starter}
-            </div>
+        <!-- Mini Badges Pelajaran & Paket -->
+        <div class="card-kelas-badges">
+          <span class="badge-sub-stat badge-mapel">📚 ${jumlahPelajaran} Pelajaran</span>
+          <span class="badge-sub-stat badge-paket">📦 ${jumlahPaket} Paket</span>
+        </div>
 
-            <div>
-              Premium :
-              ${premium}
-            </div>
-
-            <div>
-              Ultimate :
-              ${ultimate}
-            </div>
-
+        <!-- Kotak Harga Transparan -->
+        <div class="card-harga-box">
+          <div class="harga-row">
+            <span class="durasi-tag">⚡ Starter (7 Hari)</span>
+            <span class="nominal-tag">${starter}</span>
           </div>
-      <div
-        style="
-          margin-top:10px;
-          text-align:center;
-        "
-      >
-        <span
-    style="
-      padding:6px 12px;
-      border-radius:999px;
-      background:${
-  status==="OK"
-    ? "#00c853"
-    : "#ff5252"
-};
-};
-      color:white;
-      font-weight:bold;
-      font-size:12px;
-      box-shadow:
-        0 3px 10px rgba(0,0,0,.3);
-    "
-  >
-    ${
-  status === "OK"
-  ? "✅ AKTIF"
-  : "🛒 BELI PAKET"
-}
-  </span>
-        `;
+          <div class="harga-row highlight-premium">
+            <span class="durasi-tag">⭐ Premium (30 Hari)</span>
+            <span class="nominal-tag">${premium}</span>
+          </div>
+          <div class="harga-row">
+            <span class="durasi-tag">👑 Ultimate (360 Hari)</span>
+            <span class="nominal-tag">${ultimate}</span>
+          </div>
+        </div>
 
-      });
+        <!-- Tombol Aksi Status -->
+        <div class="card-status-btn-wrap">
+          <span class="status-badge-btn ${isAktif ? "btn-badge-aktif" : "btn-badge-beli"}">
+            ${isAktif ? "✅ AKTIF (MULAI BELAJAR)" : "🛒 BELI PAKET KELAS"}
+          </span>
+        </div>
+      `;
+    });
 
   } catch(err) {
-
-    console.error(
-      "Gagal memuat info paket",
-      err
-    );
-
+    console.error("Gagal memuat info kartu kelas:", err);
   }
-
 }
 async function cekStatusPaket(email, namaKelas) {
 
@@ -2899,4 +2781,62 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
   
+});
+// =========================================================================
+// FITUR BARCODE QRIS SESUAI NOMINAL TOTAL PEMBAYARAN
+// =========================================================================
+document.addEventListener("click", function (e) {
+  // Cek apakah yang diklik adalah item metode pembayaran
+  const itemMetode = e.target.closest(".metode-item");
+  if (!itemMetode) return;
+
+  // 1. Ambil nama metode yang diklik (QRIS, DANA, GOPAY, TRANSFER, dll)
+  const teksMetode = itemMetode.textContent.trim();
+  const metodeUpper = teksMetode.toUpperCase();
+
+  // 2. Ambil nilai total dari halaman konfirmasi sebelumnya
+  const elemenTotalKonfirmasi = document.getElementById("konfirmasi-total-bayar");
+  const teksTotal = elemenTotalKonfirmasi ? elemenTotalKonfirmasi.textContent.trim() : "Rp 0";
+  
+  // Ambil nominal angka murni (misal: "Rp 75.000" -> 75000)
+  const nominalAngka = parseInt(teksTotal.replace(/[^\d]/g, ""), 10) || 0;
+
+  // 3. Masukkan data ke halaman detail pembayaran
+  const elMetodeDetail = document.getElementById("detail-metode-bayar");
+  const elTotalDetail = document.getElementById("detail-total-bayar");
+  if (elMetodeDetail) elMetodeDetail.textContent = teksMetode;
+  if (elTotalDetail) elTotalDetail.textContent = teksTotal;
+
+  const boxQRIS = document.getElementById("box-qris-dinamis");
+  const boxBank = document.getElementById("box-transfer-bank");
+  const imgQRIS = document.getElementById("gambar-qris");
+
+  // 4. Jika memilih QRIS -> Tampilkan Barcode QRIS dengan nilai nominal tersebut
+  if (metodeUpper.includes("QRIS")) {
+    if (boxQRIS) boxQRIS.style.display = "block";
+    if (boxBank) boxBank.style.display = "none";
+
+    if (imgQRIS) {
+      // Buat data payload QRIS yang memuat nominal tagihan
+      const dataQR = `QRIS-BIMBEL-ANTIREMED|TAGIHAN:${nominalAngka}|TOTAL:${teksTotal}|OSDIRWAN-OSMAN`;
+      
+      // Mengambil gambar QR Code otomatis sesuai nilai nominal
+      imgQRIS.src = `https://api.qrserver.com/v1/create-qr-code/?size=250x250&margin=8&data=${encodeURIComponent(dataQR)}`;
+    }
+  } else {
+    // Jika memilih Transfer Bank / Lainnya -> Tampilkan no rekening
+    if (boxQRIS) boxQRIS.style.display = "none";
+    if (boxBank) boxBank.style.display = "block";
+  }
+
+  // 5. Pindah ke halaman detail pembayaran
+  document.querySelectorAll(".halaman, .halaman-konten, #identity-form").forEach(el => {
+    el.style.display = "none";
+  });
+
+  const pageDetail = document.getElementById("detail-pembayaran-page");
+  if (pageDetail) {
+    pageDetail.style.display = "block";
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
 });
