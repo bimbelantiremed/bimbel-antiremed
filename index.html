@@ -16,36 +16,6 @@
       color: white;
       text-decoration: none;
     }
-    header a:hover {
-      text-decoration: underline;
-    }
-    .dropdown {
-      position: relative;
-    }
-    .dropdown-menu {
-      display: none;
-      position: absolute;
-      background-color: white;
-      color: black;
-      min-width: 120px;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
-      z-index: 1;
-      padding: 0;
-      margin-top: 8px;
-    }
-    .dropdown-menu li {
-      list-style: none;
-      padding: 8px 12px;
-    }
-
-    .dropdown-menu li a {
-      text-decoration: none;
-      color: black;
-      display: block;
-    }
-    .dropdown-menu li a:hover {
-      background-color: #eee;
-    }
     .halaman-konten {
       display: none;
       padding: 20px;
@@ -53,19 +23,23 @@
     .halaman-konten h2 {
       margin-top: 0;
     }
-    
-  </style>
+</style>
 <script>
-    document.addEventListener("DOMContentLoaded", function () {
+document.addEventListener("DOMContentLoaded", function () {
   // Buka beranda pertama kali
-  window.tampilkanHalaman("beranda");
+  if (typeof window.tampilkanHalaman === "function") {
+    window.tampilkanHalaman("beranda");
+  }
 
   // Semua menu bertarget
   document.querySelectorAll(".menu-link").forEach(link => {
     link.addEventListener("click", function (e) {
       e.preventDefault();
       const target = this.getAttribute("data-target");
-      if (target) window.tampilkanHalaman(target);
+      if (target && typeof window.tampilkanHalaman === "function") {
+        window.tampilkanHalaman(target);
+      }
+      document.querySelectorAll(".dropdown.open").forEach(d => d.classList.remove("open"));
     });
   });
 
@@ -73,98 +47,186 @@
   document.querySelectorAll(".kembali-btn").forEach(btn => {
     btn.addEventListener("click", function (e) {
       e.preventDefault();
-      window.tampilkanHalaman("beranda");
+      if (typeof window.tampilkanHalaman === "function") {
+        window.tampilkanHalaman("beranda");
+      }
+    });
+  });
+
+  // Navigasi Sign Up
+  const btnSignup = document.getElementById("menu-signup");
+  if (btnSignup) {
+    btnSignup.addEventListener("click", function (e) {
+      e.preventDefault();
+      window.tampilkanHalaman("signup-page");
+      document.querySelectorAll(".dropdown.open").forEach(d => d.classList.remove("open"));
+    });
+  }
+
+  // Navigasi Log in
+  const btnLogin = document.getElementById("menu-login");
+  if (btnLogin) {
+    btnLogin.addEventListener("click", function (e) {
+      e.preventDefault();
+      window.tampilkanHalaman("login-page");
+      document.querySelectorAll(".dropdown.open").forEach(d => d.classList.remove("open"));
+    });
+  }
+
+  // Dropdown toggle & klik luar
+  document.addEventListener("click", () => {
+    document.querySelectorAll(".dropdown").forEach(drop => drop.classList.remove("open"));
+  });
+
+  document.querySelectorAll(".dropdown > a").forEach(anchor => {
+    anchor.addEventListener("click", function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+
+      document.querySelectorAll(".dropdown").forEach(drop => {
+        if (drop !== this.parentElement) drop.classList.remove("open");
+      });
+
+      this.parentElement.classList.toggle("open");
     });
   });
 });
-  </script>
-</head>
-<script>
-document.addEventListener("DOMContentLoaded", () => {
-  const signupLink = [...document.querySelectorAll('li a')].find(a => a.textContent.trim() === "Sign Up");
-  if (signupLink) {
-    signupLink.addEventListener("click", function(e) {
-      e.preventDefault();
-      document.querySelectorAll(".halaman, .halaman-konten").forEach(el => el.style.display = "none");
-      document.getElementById("signup-page").style.display = "block";
-    });
-  }
-
-  const kembaliBtn = document.querySelector("#signup-page #signup-kembali");
-  if (kembaliBtn) {
-    kembaliBtn.addEventListener("click", function() {
-      document.querySelectorAll(".halaman, .halaman-konten").forEach(el => el.style.display = "none");
-      document.getElementById("beranda").style.display = "block";
-    });
-  }
-});
 </script>
+</head>
 <body>
-<!-- Halaman Beranda -->
-<header style="background-color: #4a90e2; color: white; padding: 20px; display: flex; align-items: center;">
-  <div style="font-weight: bold; font-size: 24px;">BIMBEL ANTIREMED</div>
 
-  <nav style="margin-left: 20px;">
-    <ul style="list-style: none; display: flex; gap: 20px; margin: 0; padding: 0; color: white;">
+<!-- Halaman Beranda / Navbar -->
+<header style="background-color: #4a90e2; color: white; padding: 18px 24px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 15px;">
+  <div style="font-weight: 800; font-size: 22px; letter-spacing: 0.5px; display: flex; align-items: center; gap: 8px;">
+    <span>⚡</span> BIMBEL ANTIREMED
+  </div>
+
+  <nav>
+    <ul style="list-style: none; display: flex; gap: 12px; margin: 0; padding: 0; color: white; align-items: center; flex-wrap: wrap;">
 
       <!-- MENU AKUN -->
       <li class="dropdown">
-        <a href="#">Akun</a>
+        <a href="#">
+          <span>👤</span> Akun <span class="nav-caret">▾</span>
+        </a>
         <ul class="dropdown-menu">
-          <li><a href="#">Sign Up</a></li>
-          <li><a href="#">Log in</a></li>
-          <li><a href="#" id="menu-logout">Log out</a></li>
+          <li>
+            <a href="#" id="menu-signup" class="sub-link">
+              <div class="sub-icon-box grad-emerald"><span>📝</span></div>
+              <div class="sub-content">
+                <span class="sub-title">Sign Up</span>
+                <span class="sub-desc">Daftar akun baru siswa</span>
+              </div>
+              <span class="sub-arrow">›</span>
+            </a>
+          </li>
+          <li>
+            <a href="#" id="menu-login" class="sub-link">
+              <div class="sub-icon-box grad-blue"><span>🔑</span></div>
+              <div class="sub-content">
+                <span class="sub-title">Log in</span>
+                <span class="sub-desc">Masuk ke akun belajar</span>
+              </div>
+              <span class="sub-arrow">›</span>
+            </a>
+          </li>
+          <li>
+            <a href="#" id="menu-logout" class="sub-link">
+              <div class="sub-icon-box grad-rose"><span>🚪</span></div>
+              <div class="sub-content">
+                <span class="sub-title">Log out</span>
+                <span class="sub-desc">Keluar dari akun</span>
+              </div>
+              <span class="sub-arrow">›</span>
+            </a>
+          </li>
         </ul>
       </li>
 
       <!-- MENU PEMBELIAN -->
       <li class="dropdown">
-        <a href="#">Paket</a>
+        <a href="#">
+          <span>📦</span> Paket <span class="nav-caret">▾</span>
+        </a>
         <ul class="dropdown-menu">
-<li>
-  <a id="menu-daftar-paket"
-     class="menu-link"
-     data-target="daftar-paket"
-     href="#">
-     Daftar Paket
-  </a>
-</li>
+          <li>
+            <a id="menu-daftar-paket" class="sub-link menu-link" data-target="daftar-paket" href="#">
+              <div class="sub-icon-box grad-purple"><span>🎁</span></div>
+              <div class="sub-content">
+                <span class="sub-title">Daftar Paket</span>
+                <span class="sub-desc">Starter, Premium & Ultimate</span>
+              </div>
+              <span class="sub-arrow">›</span>
+            </a>
+          </li>
         </ul>
       </li>
 
       <!-- MENU BELAJAR -->
       <li class="dropdown">
-  <a href="#">Quiz</a>
-
-  <ul
-    class="dropdown-menu"
-    id="menu-belajar-dinamis"
-  >
-    <li>
-      <a href="#">
-        Memuat...
-      </a>
-    </li>
-  </ul>
-</li>
-
-      
+        <a href="#">
+          <span>🎯</span> Quiz <span class="nav-caret">▾</span>
+        </a>
+        <ul class="dropdown-menu" id="menu-belajar-dinamis">
+          <li>
+            <a href="#" class="sub-link">
+              <div class="sub-icon-box grad-amber"><span>⏳</span></div>
+              <div class="sub-content">
+                <span class="sub-title">Memuat Quiz...</span>
+                <span class="sub-desc">Mengambil daftar materi</span>
+              </div>
+            </a>
+          </li>
+        </ul>
+      </li>
 
       <!-- MENU TARGET -->
       <li class="dropdown">
-        <a href="#">Report</a>
+        <a href="#">
+          <span>📊</span> Report <span class="nav-caret">▾</span>
+        </a>
         <ul class="dropdown-menu">
-          <li><a class="menu-link" data-target="data-prestasi" href="#">Data Prestasi</a></li>
-          <li><a class="menu-link" data-target="data-pembayaran" href="#">Data Pembayaran</a></li>
+          <li>
+            <a class="sub-link menu-link" data-target="data-prestasi" href="#">
+              <div class="sub-icon-box grad-amber"><span>📈</span></div>
+              <div class="sub-content">
+                <span class="sub-title">Data Prestasi</span>
+                <span class="sub-desc">Riwayat nilai & peringkat kuis</span>
+              </div>
+              <span class="sub-arrow">›</span>
+            </a>
+          </li>
+          <li>
+            <a class="sub-link menu-link" data-target="data-pembayaran" href="#">
+              <div class="sub-icon-box grad-cyan"><span>💳</span></div>
+              <div class="sub-content">
+                <span class="sub-title">Data Pembayaran</span>
+                <span class="sub-desc">Riwayat transaksi & status paket</span>
+              </div>
+              <span class="sub-arrow">›</span>
+            </a>
+          </li>
         </ul>
       </li>
+
+      <!-- MENU TESTIMONI -->
       <li class="dropdown">
-        <a href="#">Testimoni</a>
+        <a href="#">
+          <span>💬</span> Testimoni <span class="nav-caret">▾</span>
+        </a>
         <ul class="dropdown-menu">
-          <li><a class="menu-link" data-target="testimoni-page" href="#">Testimoni Siswa</a></li>
+          <li>
+            <a class="sub-link menu-link" data-target="testimoni-page" href="#">
+              <div class="sub-icon-box grad-rose"><span>⭐</span></div>
+              <div class="sub-content">
+                <span class="sub-title">Testimoni Siswa</span>
+                <span class="sub-desc">Pengalaman & ulasan siswa</span>
+              </div>
+              <span class="sub-arrow">›</span>
+            </a>
+          </li>
         </ul>
       </li>
-      
 
     </ul>
   </nav>
@@ -179,22 +241,9 @@ document.addEventListener("DOMContentLoaded", () => {
        ========================================================= */
     header {
       position: relative !important;
-      z-index: 99999 !important; /* Prioritas tertinggi untuk navbar */
+      z-index: 99999 !important;
     }
 
-    .dropdown {
-      position: relative;
-    }
-
-    .dropdown-menu {
-      position: absolute !important;
-      z-index: 100000 !important; /* Submenu selalu di paling depan */
-      top: 100% !important;
-      left: 0;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2) !important;
-    }
-
-    /* Beranda dikunci di lapisan bawah (z-index: 1) */
     #beranda {
       position: relative;
       z-index: 1 !important;
@@ -210,9 +259,7 @@ document.addEventListener("DOMContentLoaded", () => {
       padding: 0 16px;
     }
 
-    /* =========================================================
-       2. HERO BANNER SELAMAT DATANG (GRADASI MEWAH)
-       ========================================================= */
+    /* HERO BANNER */
     #beranda .hero-banner {
       position: relative;
       z-index: 1;
@@ -267,9 +314,7 @@ document.addEventListener("DOMContentLoaded", () => {
       max-width: 850px;
     }
 
-    /* =========================================================
-       3. SECTION TITLE
-       ========================================================= */
+    /* SECTION TITLE */
     #beranda .section-title-wrap {
       display: flex;
       align-items: center;
@@ -280,9 +325,7 @@ document.addEventListener("DOMContentLoaded", () => {
       margin: 35px 0 22px 0;
     }
 
-    /* =========================================================
-       4. KARTU FITUR WARNA-WARNI (COLORFUL BENTO GRID)
-       ========================================================= */
+    /* KARTU FITUR BENTO GRID */
     #beranda .features-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
@@ -372,15 +415,12 @@ document.addEventListener("DOMContentLoaded", () => {
     #beranda .f-amber h3 { color: #854d0e; }
     #beranda .f-amber:hover { border-color: #fde047; box-shadow: 0 16px 30px -8px rgba(234, 179, 8, 0.25); }
 
-    /* 8. WhatsApp Hijau Segar */
     #beranda .f-wa { background: linear-gradient(145deg, #ffffff 60%, #f0fdf4 100%); border-color: #bbf7d0; }
     #beranda .f-wa .fitur-icon-box { background: linear-gradient(135deg, #22c55e, #16a34a); }
     #beranda .f-wa h3 { color: #166534; }
     #beranda .f-wa:hover { border-color: #86efac; box-shadow: 0 16px 30px -8px rgba(34, 197, 94, 0.28); }
 
-    /* =========================================================
-       5. PANDUAN PENGGUNAAN (8 LANGKAH)
-       ========================================================= */
+    /* PANDUAN PENGGUNAAN */
     #beranda .steps-wrapper {
       background: #ffffff;
       border-radius: 24px;
@@ -446,9 +486,7 @@ document.addEventListener("DOMContentLoaded", () => {
       color: #0f172a;
     }
 
-    /* =========================================================
-       6. MARQUEE BANNER TEKS BERJALAN
-       ========================================================= */
+    /* MARQUEE RUNNING TEXT */
     #beranda .marquee-container {
       background: linear-gradient(90deg, #fff7ed 0%, #fef3c7 50%, #ede9fe 100%);
       border: 1.5px dashed #f59e0b;
@@ -495,7 +533,6 @@ document.addEventListener("DOMContentLoaded", () => {
     </div>
 
     <div class="features-grid">
-      <!-- 1. Biru -->
       <div class="card-fitur f-blue">
         <div class="fitur-icon-box">📚</div>
         <div class="fitur-body">
@@ -504,7 +541,6 @@ document.addEventListener("DOMContentLoaded", () => {
         </div>
       </div>
 
-      <!-- 2. Hijau Emerald -->
       <div class="card-fitur f-emerald">
         <div class="fitur-icon-box">🎯</div>
         <div class="fitur-body">
@@ -513,7 +549,6 @@ document.addEventListener("DOMContentLoaded", () => {
         </div>
       </div>
 
-      <!-- 3. Ungu Violet -->
       <div class="card-fitur f-purple">
         <div class="fitur-icon-box">📱</div>
         <div class="fitur-body">
@@ -522,7 +557,6 @@ document.addEventListener("DOMContentLoaded", () => {
         </div>
       </div>
 
-      <!-- 4. Oranye Sunset -->
       <div class="card-fitur f-orange">
         <div class="fitur-icon-box">📊</div>
         <div class="fitur-body">
@@ -531,7 +565,6 @@ document.addEventListener("DOMContentLoaded", () => {
         </div>
       </div>
 
-      <!-- 5. Merah Rose -->
       <div class="card-fitur f-rose">
         <div class="fitur-icon-box">💳</div>
         <div class="fitur-body">
@@ -540,7 +573,6 @@ document.addEventListener("DOMContentLoaded", () => {
         </div>
       </div>
 
-      <!-- 6. Biru Samudera -->
       <div class="card-fitur f-cyan">
         <div class="fitur-icon-box">🏆</div>
         <div class="fitur-body">
@@ -549,7 +581,6 @@ document.addEventListener("DOMContentLoaded", () => {
         </div>
       </div>
 
-      <!-- 7. Emas Amber -->
       <div class="card-fitur f-amber">
         <div class="fitur-icon-box">🎁</div>
         <div class="fitur-body">
@@ -558,7 +589,6 @@ document.addEventListener("DOMContentLoaded", () => {
         </div>
       </div>
 
-      <!-- 8. WhatsApp Hijau (BARU DITAMBAHKAN) -->
       <div class="card-fitur f-wa">
         <div class="fitur-icon-box">📲</div>
         <div class="fitur-body">
@@ -625,739 +655,496 @@ document.addEventListener("DOMContentLoaded", () => {
     </div>
   </main>
 </div>
-  </main>
+
+<!-- HALAMAN DAFTAR PAKET (BENTO GRID RESMI) -->
+<div class="halaman-konten" id="daftar-paket" style="display:none; padding:25px 15px;">
+  <div class="daftar-paket-wrapper">
+
+    <!-- HERO BANNER ATAS -->
+    <div class="paket-hero-banner">
+      <div class="hero-badge-pill">📦 PAKET RESMI BIMBEL ANTIREMED</div>
+      <h1 class="hero-title-text">Pilihan Paket Belajar Per Kelas</h1>
+      <p class="hero-desc-text">Silakan pilih kartu kelas Anda dan tentukan durasi belajar terbaik sesuai target akademik.</p>
+    </div>
+
+    <!-- 3 KARTU DURASI PAKET -->
+    <div class="durasi-summary-grid">
+      <div class="durasi-item-box">
+        <div class="durasi-icon-wrap icon-starter">⚡</div>
+        <div class="durasi-info-wrap">
+          <div class="durasi-nama">Starter</div>
+          <div class="durasi-waktu">Berlaku 7 Hari</div>
+        </div>
+      </div>
+
+      <div class="durasi-item-box">
+        <div class="durasi-icon-wrap icon-premium">⭐</div>
+        <div class="durasi-info-wrap">
+          <div class="durasi-nama">Premium</div>
+          <div class="durasi-waktu">Berlaku 30 Hari</div>
+        </div>
+      </div>
+
+      <div class="durasi-item-box">
+        <div class="durasi-icon-wrap icon-ultimate">👑</div>
+        <div class="durasi-info-wrap">
+          <div class="durasi-nama">Ultimate</div>
+          <div class="durasi-waktu">Berlaku 360 Hari</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PITA RUNNING INFO KATEGORI & PETUNJUK -->
+    <div class="marquee-info-strip">
+      <div class="marquee-info-text">
+        KATEGORI KELAS: 🎒 SD (Kelas 1 - 6 & Membaca/Berhitung) • 📘 SMP (Kelas 7 - 9) • 🎓 SMA / SMK (Kelas 10 - 12) • 🏆 Ujian Masuk PTN / UTBK / TKA • 🇬🇧 Bahasa Inggris • 💡 <em>Klik kartu radio sekali lagi untuk membatalkan pilihan paket</em>
+      </div>
+    </div>
+
+    <!-- PENCARIAN & FILTER KATEGORI (SESUAI SUBMENU QUIZ) -->
+    <div class="filter-controls-box">
+      <!-- Input Search -->
+      <div class="search-input-wrapper">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="cari-paket-input" placeholder="Cari kelas Anda (contoh: Kelas 1, UTS, SMP, SMA, TKA, UTBK)..." autocomplete="off" />
+      </div>
+
+      <!-- Tombol Filter Kategori Dinamis -->
+      <div class="category-pills-row" id="kategori-filter-pills">
+        <button type="button" class="pill-btn active" data-kategori="SEMUA">⭐ Semua</button>
+      </div>
+    </div>
+
+    <!-- GRID DAFTAR KELAS & PAKET (3 KOLOM PERSIS SCREENSHOT) -->
+    <div id="container-daftar-paket" class="paket-cards-bento-grid">
+      <div class="loading-state-box">⏳ Mengambil daftar paket & harga materi...</div>
+    </div>
+
+    <!-- KOTAK TOTAL BIAYA CHECKOUT -->
+    <div id="total-biaya-box" class="total-biaya-card">
+      <div class="total-label-row">
+        <span class="total-icon">💳</span>
+        <span class="total-label">TOTAL BIAYA PEMBELIAN</span>
+      </div>
+      <div id="total-biaya">Rp 0</div>
+      <div class="total-note">Pilih durasi paket di atas untuk mengakumulasikan tagihan biaya</div>
+    </div>
+
+    <!-- TOMBOL AKSI SEJAJAR -->
+    <div class="auth-btn-group" style="margin-top: 25px;">
+      <button id="btn-kembali-daftar-paket" class="auth-btn btn-kembali kembali-btn" type="button">
+        ⬅ Kembali
+      </button>
+      <button id="btn-konfirmasi-paket" class="auth-btn btn-submit" type="button">
+        Lanjut ➡️
+      </button>
+    </div>
+
+  </div>
 </div>
 
-<!-- TEMPEL DI SINI -->
-<!-- HALAMAN DAFTAR PAKET -->
-<div class="halaman-konten" id="daftar-paket" style="display:none; padding:30px;">
-
-  <h2 style="margin-bottom:25px; color:#333;">
-    📦 Daftar Paket
-  </h2>
-<div class="info-paket">
-
-  <div>
-    <strong>Starter</strong> :
-    Berlaku 7 hari
-  </div>
-
-  <div>
-    <strong>Premium</strong> :
-    Berlaku 30 hari
-  </div>
-
-  <div>
-    <strong>Ultimate</strong> :
-    Berlaku 360 hari
-  </div>
-
-</div>
-
-  <div id="container-daftar-paket"
-       style="
-         display:flex;
-         flex-wrap:wrap;
-         gap:20px;
-       ">
-  </div>
-<div id="total-biaya-box">
-
-  <div class="total-label">
-    TOTAL BIAYA
-  </div>
-
-  <div id="total-biaya">
-    Rp 0
-  </div>
-
-</div>
-
-<div style="text-align:center; margin-top:20px;">
-
-  <button
-    id="btn-konfirmasi-paket"
-    class="main-button">
-    Lanjut
-  </button>
-
-</div>
-
-<div style="text-align:center; margin-top:12px;">
-
-  <button
-    id="btn-kembali-daftar-paket"
-    class="main-button kembali-btn"
-    type="button">
-    Kembali
-  </button>
-
-</div>
-<!-- SCRIPT TEMPEL DI SINI -->
 <script>
-  function updateTotalBiaya() {
-
+// =========================================================================
+// 1. HITUNG TOTAL BIAYA PEMBELIAN
+// =========================================================================
+function updateTotalBiaya() {
   let total = 0;
+  document.querySelectorAll('.subfolder-radio input[type="radio"]:checked').forEach(radio => {
+    const card = radio.closest(".radio-card");
+    if (!card) return;
+    const hargaEl = card.querySelector(".radio-price");
+    if (!hargaEl) return;
+    const angka = hargaEl.textContent.replace(/[^\d]/g, "");
+    total += parseInt(angka || 0);
+  });
+  const elTotal = document.getElementById("total-biaya");
+  if (elTotal) {
+    elTotal.textContent = "Rp " + total.toLocaleString("id-ID");
+  }
+}
 
-  document
-    .querySelectorAll(
-      '.subfolder-radio input[type="radio"]:checked'
-    )
+function resetDaftarPaket() {
+  document.querySelectorAll('.subfolder-radio input[type="radio"]').forEach(radio => {
+    radio.checked = false;
+    radio.dataset.wasChecked = "false";
+  });
+  const elTotal = document.getElementById("total-biaya");
+  if (elTotal) elTotal.textContent = "Rp 0";
+}
 
-    .forEach(radio => {
+// =========================================================================
+// 2. DETEKSI WARNA & IKON JENJANG (SD: MERAH, SMP: BIRU, SMA/SMK: ABU-ABU)
+// =========================================================================
+function deteksiJenjang(kategori, nama) {
+  const teks = `${kategori || ""} ${nama || ""}`.toUpperCase();
 
-      const hargaEl =
-        radio.parentElement.querySelector(
-          ".radio-price"
-        );
+  // SMA / SMK (Kelas 10 - 12) -> ABU-ABU
+  if (
+    teks.includes("SMA") ||
+    teks.includes("SMK") ||
+    teks.includes(" MA ") ||
+    /\b(KELAS|KLS)\s*(10|11|12|X|XI|XII)\b/.test(teks) ||
+    /\b(10|11|12)\s*(SMA|SMK)\b/.test(teks)
+  ) {
+    return {
+      temaClass: "tema-sma",
+      ikon: "🎓",
+      labelJenjang: "SMA / SMK (Kelas 10 - 12)",
+      subtext: "Latihan Soal & Persiapan Ujian SMA/SMK"
+    };
+  }
 
-      if (!hargaEl) return;
+  // SMP (Kelas 7 - 9) -> BIRU
+  if (
+    teks.includes("SMP") ||
+    teks.includes("MTS") ||
+    /\b(KELAS|KLS)\s*(7|8|9|VII|VIII|IX)\b/.test(teks) ||
+    /\b(7|8|9)\s*SMP\b/.test(teks)
+  ) {
+    return {
+      temaClass: "tema-smp",
+      ikon: "📘",
+      labelJenjang: "SMP (Kelas 7 - 9)",
+      subtext: "Latihan Soal & Pendalaman Materi SMP"
+    };
+  }
 
-      // ambil angka
-      const angka =
-        hargaEl.textContent
-          .replace(/[^\d]/g, "");
+  // SD (Kelas 1 - 6 & Calistung) -> MERAH
+  if (
+    teks.includes("SD") ||
+    teks.includes(" MI ") ||
+    teks.includes("BERHITUNG") ||
+    teks.includes("MEMBACA") ||
+    teks.includes("BACA") ||
+    teks.includes("SUKU KATA") ||
+    teks.includes("HURUF") ||
+    teks.includes("KALIMAT") ||
+    teks.includes("PENJUMLAHAN") ||
+    teks.includes("PENGURANGAN") ||
+    teks.includes("PERKALIAN") ||
+    /\b(KELAS|KLS)\s*([1-6]|I|II|III|IV|V|VI)\b/.test(teks) ||
+    /\b([1-6])\s*SD\b/.test(teks)
+  ) {
+    return {
+      temaClass: "tema-sd",
+      ikon: "🎒",
+      labelJenjang: "SD (Kelas 1 - 6)",
+      subtext: "Latihan Soal Tematik & Dasar Pembelajaran SD"
+    };
+  }
 
-      total +=
-        parseInt(angka || 0);
+  // DEFAULT / UMUM
+  return {
+    temaClass: "tema-umum",
+    ikon: "📚",
+    labelJenjang: kategori || "BIMBEL ANTIREMED",
+    subtext: "Latihan Soal & Bank Materi Lengkap"
+  };
+}
 
+// =========================================================================
+// 3. LOAD DAFTAR PAKET (MENGAMBIL 4 SPREADSHEET RESMI)
+// =========================================================================
+let SEMUA_DATA_PAKET = [];
+let KATEGORI_AKTIF = "SEMUA";
+
+async function loadDaftarPaket(filterPaket = null) {
+  resetDaftarPaket();
+
+  const container = document.getElementById("container-daftar-paket");
+  const pillsContainer = document.getElementById("kategori-filter-pills");
+  if (!container) return;
+
+  container.innerHTML = `<div class="loading-state-box">⏳ Mengambil daftar paket, jumlah pelajaran & paket soal...</div>`;
+
+  try {
+    // Ambil 4 spreadsheet secara bersamaan
+    const [resUrutan, resHarga, resMapel, resPaket] = await Promise.all([
+      fetch("https://opensheet.elk.sh/1XJxNFOri1o1ywVQynZRObZ5xJfXy3YfdQL0nuMJXa6g/Sheet1"),
+      fetch("https://opensheet.elk.sh/1kAxPCGnlXmoz2U8RjoZ1pZCNOHXsWroBte9nVkZMwvg/Sheet1"),
+      fetch("https://opensheet.elk.sh/1DKNM74sV4SAVkOPmeSfCvQWmUxY8RDVrPmW6yuyi6Ww/Sheet1"),
+      fetch("https://opensheet.elk.sh/1XzRacvaoHIZsvEqvoUhm4Knm97wEKIvBjjfl4vihxTI/Sheet4")
+    ]);
+
+    const [dataUrutan, subfolderData, dataMapel, dataPaket] = await Promise.all([
+      resUrutan.json(),
+      resHarga.json(),
+      resMapel.json(),
+      resPaket.json()
+    ]);
+
+    // Susun daftar folder urut resmi (Sebatas spreadsheet 3A URUTAN DAFTAR PAKET)
+    const daftarFolderUrut = [];
+    dataUrutan.forEach(row => {
+      const firstCol = Object.keys(row)[0];
+      const folder = (row[firstCol] || "").trim();
+      if (folder && folder.toUpperCase() !== "SOAL TRIAL VERSION" && !daftarFolderUrut.includes(folder)) {
+        daftarFolderUrut.push(folder);
+      }
     });
 
-  document.getElementById(
-    "total-biaya"
-  ).textContent =
-    "Rp " +
-    total.toLocaleString("id-ID");
-
-}
-async function loadDaftarPaket(filterPaket = null) {
- // Reset setiap kali halaman dibuka
-  resetDaftarPaket();
-  const spreadsheetId =
-    "1XJxNFOri1o1ywVQynZRObZ5xJfXy3YfdQL0nuMJXa6g";
-
-  const sheetName = "Sheet1";
-
-  const url =
-    `https://opensheet.elk.sh/${spreadsheetId}/${encodeURIComponent(sheetName)}`;
-
-  console.log("LOAD URL:", url);
-
-  try {
-
-    const response = await fetch(url);
-
-    const data = await response.json();
-
-    console.log("DATA:", data);
-
-    const container =
-      document.getElementById("container-daftar-paket");
-
-    container.innerHTML = "";
-
-    if (!Array.isArray(data) || data.length === 0) {
-
-      container.innerHTML =
-        "<p>Data paket kosong.</p>";
-
-      return;
-    }
-
-    data
-  
-
- .forEach(async (row, index) => {
-
-  const firstColumn =
-    Object.keys(row)[0];
-
-  const label =
-  (row[firstColumn] || "").trim();
-
-if (!label) return;
-
-// jika dipanggil dari tombol kelas,
-// hanya tampilkan paket tersebut
-
-
-
-
-  // CARD
-  const card =
-    document.createElement("div");
-
-  card.className =
-    "card-paket";
-
-  // TOMBOL PAKET
-  const button =
-    document.createElement("button");
-
-  button.className =
-    "btn-paket";
-
-  button.textContent =
-    label;
-
-  // CONTAINER SUBFOLDER
-  const subfolderBox =
-    document.createElement("div");
-
-  subfolderBox.className =
-    "subfolder-list";
-
-  subfolderBox.innerHTML =
-    "Memuat subfolder...";
-
-  // EVENT TOMBOL
-  button.addEventListener("click", () => {
-
-    console.log(
-      "Paket:",
-      label
-    );
-
-  });
-
-  // LOAD SUBFOLDER
-  try {
-
-    const subfolderUrl =
-      "https://opensheet.elk.sh/1kAxPCGnlXmoz2U8RjoZ1pZCNOHXsWroBte9nVkZMwvg/Sheet1";
-
-    const response =
-      await fetch(subfolderUrl);
-
-    const subfolderData =
-      await response.json();
-
-    const hasil =
-  subfolderData.filter(item => {
-
-    const namaFolder =
-      (Object.values(item)[0] || "")
-      .toString()
-      .trim();
-
-    const namaSubfolder =
-      (Object.values(item)[1] || "")
-      .toString()
-      .trim();
-
-    if (namaFolder !== label) return false;
-
-    // jika dari menu Beli Paket
-    if (!filterPaket) return true;
-
-    // jika dari tombol TKA SD/TKA SMP/TKA SMA
-    return (
-      namaSubfolder.toUpperCase() ===
-      filterPaket.toUpperCase()
-    );
-
-  });
-
-    if (hasil.length === 0) {
-      // Jika tidak ada subfolder yang cocok,
-// jangan tampilkan card paket.
-if (
-    filterPaket &&
-    hasil.length === 0
-){
-    return;
-}
-      subfolderBox.innerHTML =
-        "<div class='subfolder-item'>Tidak ada subfolder</div>";
-
-    } else {
-
-      subfolderBox.innerHTML = "";
-
-      hasil
-
-        .sort((a, b) => {
-
-          const subA =
-            Object.values(a)[1]
-            ?.toString()
-            .toLowerCase() || "";
-
-          const subB =
-            Object.values(b)[1]
-            ?.toString()
-            .toLowerCase() || "";
-
-          return subA.localeCompare(
-            subB,
-            "id",
-            {
-              numeric:true,
-              sensitivity:"base"
-            }
-          );
-
-        })
-
-        .forEach(item => {
-        const namaSubfolder =
-          (Object.values(item)[1] || "").trim();
-
-        if (!namaSubfolder) return;
-
-        // Sembunyikan folder SOAL TRIAL VERSION
-        if (namaSubfolder.toUpperCase() === "SOAL TRIAL VERSION") return;
-
-          // ITEM
-          const div =
-            document.createElement("div");
-
-          div.className =
-            "subfolder-item";
-
-          // NAMA
-          const nama =
-            document.createElement("div");
-
-          nama.className =
-            "subfolder-nama";
-
-          nama.textContent =
-            namaSubfolder;
-
-          // RADIO GROUP
-          const radioGroup =
-            document.createElement("div");
-
-          radioGroup.className =
-            "subfolder-radio";
-
-          const radioName =
-            `subfolder-${index}-${namaSubfolder}`;
-
-          const hargaTryout =
-  Object.values(item)[3] || "-";
-
-const hargaPremium =
-  Object.values(item)[4] || "-";
-
-const hargaTahunan =
-  Object.values(item)[5] || "-";
-
-radioGroup.innerHTML = `
-
-  <label class="radio-card">
-
-    <input
-      type="radio"
-      name="${radioName}"
-      value="Tryout"
-      
-    >
-
-    <div class="radio-title">
-      Starter
-    </div>
-
-    <div class="radio-price">
-      ${hargaTryout}
-    </div>
-
-  </label>
-
-  <label class="radio-card">
-
-    <input
-      type="radio"
-      name="${radioName}"
-      value="Premium"
-    >
-
-    <div class="radio-title">
-      Premium
-    </div>
-
-    <div class="radio-price">
-      ${hargaPremium}
-    </div>
-
-  </label>
-
-  <label class="radio-card">
-
-    <input
-      type="radio"
-      name="${radioName}"
-      value="Tahunan"
-    >
-
-    <div class="radio-title">
-      Ultimate
-    </div>
-
-    <div class="radio-price">
-      ${hargaTahunan}
-    </div>
-
-  </label>
-
-`;
-
-          // EVENT
-          div.addEventListener("click", () => {
-
-            const selected =
-              radioGroup.querySelector(
-                `input[name="${radioName}"]:checked`
-              );
-
-            const jenis =
-              selected
-                ? selected.value
-                : "";
-
-            console.log(
-              "Paket:",
-              label,
-              "Subfolder:",
-              namaSubfolder,
-              "Jenis:",
-              jenis
-            );
-
-          });
-          
-          // RADIO BISA DIBATALKAN
-const radios =
-  radioGroup.querySelectorAll(
-    `input[name="${radioName}"]`
-  );
-
-radios.forEach(radio => {
-
-  radio.dataset.wasChecked = "false";
-
-  radio.addEventListener(
-    "mousedown",
-    function () {
-
-      this.dataset.wasChecked =
-        this.checked;
-
-    }
-  );
-
-  radio.addEventListener(
-  "click",
-  function () {
-
-    if (
-      this.dataset.wasChecked === "true"
-    ) {
-
-      this.checked = false;
-
-    }
-
-    setTimeout(() => {
-      updateTotalBiaya();
-    }, 10);
-
-  }
-);
-
-});
-          div.appendChild(nama);
-
-          div.appendChild(radioGroup);
-
-          subfolderBox.appendChild(div);
-
-        });
-
-    }
-
-  } catch(err) {
-
-    console.error(err);
-
-    subfolderBox.innerHTML =
-      "<div class='subfolder-item'>Gagal memuat subfolder</div>";
-
-  }
-
-  // APPEND
-  // BODY
-const body =
-  document.createElement("div");
-
-body.className =
-  "card-body";
-
-body.appendChild(subfolderBox);
-
-// APPEND
-card.appendChild(button);
-
-card.appendChild(body);
-
-container.appendChild(card);
-
-});
-
-setTimeout(() => {
-    resetDaftarPaket();
-}, 50);
-
-
-
-
-  } catch (err) {
-
-    console.error(err);
-
-    document.getElementById(
-      "container-daftar-paket"
-    ).innerHTML =
-      "<p>Gagal mengambil data spreadsheet.</p>";
-  }
-}
-
-document.addEventListener(
-  "DOMContentLoaded",
-  loadDaftarPaket
-);
-</script>
-<!-- SCRIPT LOAD PAKET -->
-<script>
-  // script paket
-</script>
-
-<!-- SCRIPT LOGIN DAFTAR PAKET -->
-<script>
-
-document.addEventListener(
-  "DOMContentLoaded",
-  function(){
-
-    const menuDaftarPaket =
-      document.getElementById(
-        "menu-daftar-paket"
-      );
-
-    if(!menuDaftarPaket) return;
-
-    menuDaftarPaket.addEventListener(
-      "click",
-      function(e){
-
-        if(!window.loggedInEmail){
-
-          e.preventDefault();
-
-          alert(
-            "⚠️ Silakan login terlebih dahulu"
-          );
-
-          document
-            .querySelectorAll(
-              ".halaman, .halaman-konten, #identity-form"
-            )
-            .forEach(el=>{
-              el.style.display = "none";
-            });
-
-          const loginForm =
-            document.getElementById(
-              "login-page"
-            );
-
-          if(loginForm){
-
-            loginForm.style.display =
-              "block";
-
-          }
-
-          return false;
-        }
-
-        e.preventDefault();
-
-        document
-          .querySelectorAll(
-            ".halaman, .halaman-konten"
-          )
-          .forEach(el=>{
-            el.style.display = "none";
-          });
-
-        document
-          .getElementById(
-            "daftar-paket"
-          )
-          .style.display = "block";
-          // tampilkan semua paket
-          loadDaftarPaket();
-      }
-    );
-
-  }
-);
-const btnKembali =
-  document.getElementById("btn-kembali-daftar-paket");
-
-if (btnKembali) {
-
-  btnKembali.addEventListener("click", () => {
-
-    document
-      .querySelectorAll(".halaman, .halaman-konten")
-      .forEach(el => {
-        el.style.display = "none";
+    // Render Tombol Filter Pills
+    if (pillsContainer) {
+      pillsContainer.innerHTML = `<button type="button" class="pill-btn ${KATEGORI_AKTIF === "SEMUA" ? "active" : ""}" data-kategori="SEMUA">⭐ Semua</button>`;
+      daftarFolderUrut.forEach(kat => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `pill-btn ${KATEGORI_AKTIF === kat ? "active" : ""}`;
+        btn.dataset.kategori = kat;
+        btn.textContent = kat;
+        pillsContainer.appendChild(btn);
       });
 
-    document.getElementById("beranda").style.display = "block";
+      pillsContainer.querySelectorAll(".pill-btn").forEach(btn => {
+        btn.onclick = function() {
+          pillsContainer.querySelectorAll(".pill-btn").forEach(b => b.classList.remove("active"));
+          this.classList.add("active");
+          KATEGORI_AKTIF = this.dataset.kategori;
+          terapkanFilterDaftarPaket();
+        };
+      });
+    }
 
+    // Susun data paket & hitung jumlah pelajaran + paket soalnya
+    SEMUA_DATA_PAKET = [];
+    let counterId = 0;
+
+    daftarFolderUrut.forEach(namaFolderResmi => {
+      const subItems = subfolderData.filter(item => {
+        const folderSheet = (Object.values(item)[0] || "").toString().trim();
+        const namaSub = (Object.values(item)[1] || "").toString().trim();
+        if (folderSheet.toUpperCase() !== namaFolderResmi.toUpperCase()) return false;
+        if (!namaSub || namaSub.toUpperCase() === "SOAL TRIAL VERSION") return false;
+        return true;
+      });
+
+      subItems.sort((a, b) => {
+        const subA = Object.values(a)[1]?.toString().toLowerCase() || "";
+        const subB = Object.values(b)[1]?.toString().toLowerCase() || "";
+        return subA.localeCompare(subB, "id", { numeric: true, sensitivity: "base" });
+      });
+
+      subItems.forEach(item => {
+        const namaSubfolder = (Object.values(item)[1] || "").trim();
+        const targetClean = namaSubfolder.toUpperCase();
+
+        // 1. HITUNG PELAJARAN (fleksibel mencocokkan kolom Folder Level 3)
+        const hitungMapel = dataMapel.filter(r => {
+          const f3 = (r["Folder Level 3"] || Object.values(r)[2] || "").toString().trim().toUpperCase();
+          const file = (r["Nama File"] || Object.values(r)[3] || "").toString().trim();
+          return f3 === targetClean && file !== "";
+        }).length;
+
+        // 2. HITUNG JUMLAH PAKET SOAL
+        const rowPaket = dataPaket.find(r =>
+          (Object.values(r)[0] || "").toString().trim().toUpperCase() === targetClean
+        );
+        const hitungPaket = rowPaket ? Number(Object.values(rowPaket)[1] || 0) : 0;
+
+        SEMUA_DATA_PAKET.push({
+          id: counterId++,
+          kategori: namaFolderResmi,
+          nama: namaSubfolder,
+          hargaStarter: (Object.values(item)[3] || "-").trim(),
+          hargaPremium: (Object.values(item)[4] || "-").trim(),
+          hargaUltimate: (Object.values(item)[5] || "-").trim(),
+          jumlahPelajaran: hitungMapel,
+          jumlahPaket: hitungPaket
+        });
+      });
+    });
+
+    terapkanFilterDaftarPaket(filterPaket);
+
+    const inputCari = document.getElementById("cari-paket-input");
+    if (inputCari) {
+      inputCari.oninput = function() {
+        terapkanFilterDaftarPaket();
+      };
+    }
+
+  } catch (err) {
+    console.error("Gagal memuat daftar paket:", err);
+    container.innerHTML = `<div class="loading-state-box" style="color:red;">❌ Gagal memuat data paket. Periksa koneksi internet Anda.</div>`;
+  }
+}
+
+// =========================================================================
+// 4. RENDER KARTU BENTO GRID LENGKAP
+// =========================================================================
+function terapkanFilterDaftarPaket(filterNamaTertentu = null) {
+  const container = document.getElementById("container-daftar-paket");
+  if (!container) return;
+
+  const keyword = (document.getElementById("cari-paket-input")?.value || "").toLowerCase().trim();
+
+  const dataFiltered = SEMUA_DATA_PAKET.filter(item => {
+    const cocokKategori = (KATEGORI_AKTIF === "SEMUA" || item.kategori.toUpperCase() === KATEGORI_AKTIF.toUpperCase());
+    const gabunganTeks = `${item.kategori} ${item.nama}`.toLowerCase();
+    const cocokKeyword = !keyword || gabunganTeks.includes(keyword);
+    const cocokNamaKhusus = !filterNamaTertentu || item.nama.toUpperCase() === filterNamaTertentu.toUpperCase();
+    return cocokKategori && cocokKeyword && cocokNamaKhusus;
   });
 
+  if (dataFiltered.length === 0) {
+    container.innerHTML = `<div class="loading-state-box">🔍 Tidak ada paket belajar yang sesuai dengan kriteria pencarian.</div>`;
+    return;
+  }
+
+  container.innerHTML = "";
+
+  dataFiltered.forEach(item => {
+    const card = document.createElement("div");
+    const infoJenjang = deteksiJenjang(item.kategori, item.nama);
+
+    card.className = `subfolder-item paket-bento-card ${infoJenjang.temaClass}`;
+    const radioName = `paket_radio_${item.id}_${item.nama.replace(/\s+/g, "_")}`;
+
+    card.innerHTML = `
+      <!-- Badge Kategori Jenjang -->
+      <div class="card-kategori-badge">
+        <span class="badge-icon-jenjang">${infoJenjang.ikon}</span> 
+        <span>${infoJenjang.labelJenjang}</span>
+      </div>
+
+      <!-- Header Kartu: Ikon & Judul -->
+      <div class="card-paket-header">
+        <div class="card-paket-icon">${infoJenjang.ikon}</div>
+        <div class="card-title-box">
+          <div class="subfolder-nama">${item.nama}</div>
+          <div class="card-paket-subtext">${infoJenjang.subtext}</div>
+        </div>
+      </div>
+
+      <!-- Fasilitas Belajar -->
+      <ul class="card-features-list">
+        <li><span class="feat-check">✔</span> Akses Semua Materi Pelajaran</li>
+        <li><span class="feat-check">✔</span> Ribuan Soal & Pembahasan Lengkap</li>
+        
+        <!-- TEKS BANYAKNYA PELAJARAN & PAKET SESUAI SPREADSHEET -->
+        <li><span class="feat-check">✔</span> 📚 <strong>${item.jumlahPelajaran}</strong> Pelajaran</li>
+        <li><span class="feat-check">✔</span> 📦 <strong>${item.jumlahPaket}</strong> Paket Soal</li>
+        
+        <li><span class="feat-check">✔</span> Laporan Hasil Belajar ke WhatsApp</li>
+      </ul>
+
+      <!-- Pilihan Durasi -->
+      <div class="pilih-durasi-title">PILIH DURASI PAKET:</div>
+
+      <div class="subfolder-radio">
+        <!-- STARTER -->
+        <label class="radio-card radio-starter">
+          <input type="radio" name="${radioName}" value="Tryout">
+          <div class="radio-title">⚡ STARTER</div>
+          <div class="radio-price">${item.hargaStarter}</div>
+          <div class="radio-period">7 Hari</div>
+        </label>
+
+        <!-- PREMIUM -->
+        <label class="radio-card radio-premium">
+          <span class="card-badge-populer">POPULER</span>
+          <input type="radio" name="${radioName}" value="Premium">
+          <div class="radio-title">⭐ PREMIUM</div>
+          <div class="radio-price">${item.hargaPremium}</div>
+          <div class="radio-period">30 Hari</div>
+        </label>
+
+        <!-- ULTIMATE -->
+        <label class="radio-card radio-ultimate">
+          <span class="card-badge-hemat">HEMAT</span>
+          <input type="radio" name="${radioName}" value="Tahunan">
+          <div class="radio-title">👑 ULTIMATE</div>
+          <div class="radio-price">${item.hargaUltimate}</div>
+          <div class="radio-period">360 Hari</div>
+        </label>
+      </div>
+    `;
+
+    // Sistem Uncheck Radio (bisa dibatalkan klik sekali lagi)
+    const radios = card.querySelectorAll(`input[name="${radioName}"]`);
+    radios.forEach(radio => {
+      radio.dataset.wasChecked = "false";
+      const catatStatus = function() {
+        this.dataset.wasChecked = this.checked ? "true" : "false";
+      };
+      radio.addEventListener("pointerdown", catatStatus);
+      radio.addEventListener("mousedown", catatStatus);
+      radio.addEventListener("click", function() {
+        if (this.dataset.wasChecked === "true") {
+          this.checked = false;
+          this.dataset.wasChecked = "false";
+        } else {
+          radios.forEach(r => r.dataset.wasChecked = "false");
+          this.dataset.wasChecked = "true";
+        }
+        setTimeout(() => { updateTotalBiaya(); }, 15);
+      });
+    });
+
+    container.appendChild(card);
+  });
 }
+
+document.addEventListener("DOMContentLoaded", loadDaftarPaket);
 </script>
 
-</body>
-</html>
-</body>
-</html>
+<script>
+document.addEventListener("DOMContentLoaded", function(){
+  const menuDaftarPaket = document.getElementById("menu-daftar-paket");
+  if (!menuDaftarPaket) return;
 
-  <!-- CONTAINER TOMBOL -->
-<div id="container-daftar-paket" class="grid-paket">
-</div>
+  menuDaftarPaket.addEventListener("click", function(e){
+    if (!window.loggedInEmail) {
+      e.preventDefault();
+      alert("⚠️ Silakan login terlebih dahulu");
+      window.tampilkanHalaman("login-page");
+      return false;
+    }
 
-</div>
-<!-- Halaman Konten Dinamis -->
-<div class="halaman-konten" id="belajar-sd">
-<h2>Paket SD</h2>
-<div class="tombol-kelas-container">
-<button class="tombol-3d">Kelas 1</button>
-<button class="tombol-3d">Kelas 2</button>
-<button class="tombol-3d">Kelas 3</button>
-<button class="tombol-3d">Kelas 4</button>
-<button class="tombol-3d">Kelas 5</button>
-<button class="tombol-3d">Kelas 6</button>
-</div>
-<button class="kembali-btn">KEMBALI</button>
-</div>
-<div class="halaman-konten" id="belajar-smp">
-<h2>Paket SMP</h2>
-<div class="tombol-kelas-container">
-<button class="tombol-3d">Kelas 7</button>
-<button class="tombol-3d">Kelas 8</button>
-<button class="tombol-3d">Kelas 9</button>
-</div>
-<button class="kembali-btn">KEMBALI</button>
-</div>
-<div class="halaman-konten" id="belajar-sma">
-<h2>Paket SMA</h2>
-<div class="tombol-kelas-container">
-<button class="tombol-3d">Kelas 10</button>
-<button class="tombol-3d">Kelas 11</button>
-<button class="tombol-3d">Kelas 12</button>
-</div>
-<button class="kembali-btn">KEMBALI</button>
-</div>
-<div class="halaman-konten" id="tryout-sd">
-<h2>Tryout SD</h2>
-<div class="tombol-kelas-container">
-<button class="tombol-3d">Kelas 1</button>
-<button class="tombol-3d">Kelas 2</button>
-<button class="tombol-3d">Kelas 3</button>
-<button class="tombol-3d">Kelas 4</button>
-<button class="tombol-3d">Kelas 5</button>
-<button class="tombol-3d">Kelas 6</button>
-</div>
-<button class="kembali-btn">KEMBALI</button>
-</div>
-<div class="halaman-konten" id="tryout-smp">
-<h2>Tryout SMP</h2>
-<div class="tombol-kelas-container">
-<button class="tombol-3d">Kelas 7</button>
-<button class="tombol-3d">Kelas 8</button>
-<button class="tombol-3d">Kelas 9</button>
-</div>
-<button class="kembali-btn">KEMBALI</button>
-</div>
-<div class="halaman-konten" id="tryout-sma">
-<h2>Tryout SMA</h2>
-<div class="tombol-kelas-container">
-<button class="tombol-3d">Kelas 10</button>
-<button class="tombol-3d">Kelas 11</button>
-<button class="tombol-3d">Kelas 12</button>
-</div>
-<button class="kembali-btn">KEMBALI</button>
-</div>
-<div class="halaman-konten" id="tryout-sd"><h2>Tryout SD</h2><button class="kembali-btn">KEMBALI</button></div>
-<div class="halaman-konten" id="tryout-smp"><h2>Tryout SMP</h2><button class="kembali-btn">KEMBALI</button></div>
-<div class="halaman-konten" id="tryout-sma"><h2>Tryout SMA</h2><button class="kembali-btn">KEMBALI</button></div>
-<div class="halaman-konten" id="beli-dki-qris"><h2>Bank DKI - QRIS</h2><button class="kembali-btn">KEMBALI</button></div>
-<div class="halaman-konten" id="beli-dki-transfer"><h2>Bank DKI - Transfer</h2><button class="kembali-btn">KEMBALI</button></div>
-<div class="halaman-konten" id="beli-bri-qris"><h2>Bank BRI - QRIS</h2><button class="kembali-btn">KEMBALI</button></div>
-<div class="halaman-konten" id="beli-bri-transfer"><h2>Bank BRI - Transfer</h2><button class="kembali-btn">KEMBALI</button></div>
-<div class="halaman-konten" id="beli-bca-qris"><h2>Bank BCA - QRIS</h2><button class="kembali-btn">KEMBALI</button></div>
-<div class="halaman-konten" id="beli-bca-transfer"><h2>Bank BCA - Transfer</h2><button class="kembali-btn">KEMBALI</button></div>
-<div class="halaman-konten" id="beli-bni-qris"><h2>Bank BNI - QRIS</h2><button class="kembali-btn">KEMBALI</button></div>
-<div class="halaman-konten" id="beli-bni-transfer"><h2>Bank BNI - Transfer</h2><button class="kembali-btn">KEMBALI</button></div>
+    e.preventDefault();
+    window.tampilkanHalaman("daftar-paket");
+    loadDaftarPaket();
+  });
 
-<!-- ✅ Tambahkan Konten Baru Halaman di Bawah -->
+  const btnKembali = document.getElementById("btn-kembali-daftar-paket");
+  if (btnKembali) {
+    btnKembali.addEventListener("click", () => {
+      window.tampilkanHalaman("beranda");
+    });
+  }
+});
+</script>
+
 <!-- Halaman Data Prestasi -->
 <div class="halaman-konten" id="data-prestasi">
-  
   <h2>📈 Data Hari Ini</h2>
   <p>Berikut adalah hasil yang kamu selesaikan hari ini:</p>
   <table id="tabel-hari-ini" border="1" style="width: 100%; border-collapse: collapse; margin-bottom: 2em;">
     <thead>
       <tr>
-        <th>No</th>
-        <th>Mapel</th>
-        <th>Bab</th>
-        <th>Paket</th>
-        <th>Nilai</th>
-        <th>Peringkat</th>
-        <th>Waktu Selesai</th>
-        <th>Lihat</th>
+        <th>No</th><th>Mapel</th><th>Bab</th><th>Paket</th><th>Nilai</th><th>Peringkat</th><th>Waktu Selesai</th><th>Lihat</th>
       </tr>
     </thead>
     <tbody></tbody>
   </table>
-<h2>🗓️ Data Bulan Ini</h2>
-<p>Berikut adalah daftar hasil yang kamu selesaikan bulan ini:</p>
-<table id="tabel-bulanan" border="1" style="width: 100%; border-collapse: collapse; margin-bottom: 2em;">
-  <thead>
-    <tr>
-      <th>No</th>
-      <th>Mapel</th>
-      <th>Bab</th>
-      <th>Paket</th>
-      <th>Nilai</th>
-      <th>Peringkat</th>
-      <th>Waktu Selesai</th>
-      <th>Lihat</th>
-    </tr>
-  </thead>
-  <tbody></tbody>
-</table>
+
+  <h2>🗓️ Data Bulan Ini</h2>
+  <p>Berikut adalah daftar hasil yang kamu selesaikan bulan ini:</p>
+  <table id="tabel-bulanan" border="1" style="width: 100%; border-collapse: collapse; margin-bottom: 2em;">
+    <thead>
+      <tr>
+        <th>No</th><th>Mapel</th><th>Bab</th><th>Paket</th><th>Nilai</th><th>Peringkat</th><th>Waktu Selesai</th><th>Lihat</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
   <h2>📊 Data Seluruhnya</h2>
   <p>Berikut adalah daftar hasil yang telah kamu selesaikan:</p>
   <table id="tabel-prestasi" border="1" style="width: 100%; border-collapse: collapse; margin-top: 1em;">
     <thead>
       <tr>
-        <th>No</th>
-        <th>Mapel</th>
-        <th>Bab</th>
-        <th>Paket</th>
-        <th>Nilai</th>
-        <th>Peringkat</th>
-        <th>Waktu Selesai</th>
-        <th>Lihat</th>
+        <th>No</th><th>Mapel</th><th>Bab</th><th>Paket</th><th>Nilai</th><th>Peringkat</th><th>Waktu Selesai</th><th>Lihat</th>
       </tr>
     </thead>
     <tbody></tbody>
@@ -1427,7 +1214,6 @@ function tampilkanDataPrestasi() {
 
         tabelSeluruh.appendChild(tr);
 
-        // Parse waktu untuk hari ini dan bulan ini
         try {
           const [tgl, jam] = waktu.split(",");
           if (tgl && jam) {
@@ -1437,14 +1223,8 @@ function tampilkanDataPrestasi() {
 
             if (!isNaN(waktuObj)) {
               const tglStr = waktuObj.toLocaleDateString("id-ID");
-
-              if (tglStr === todayStr) {
-                tabelHariIni.appendChild(tr.cloneNode(true));
-              }
-
-              if (waktuObj.getMonth() === thisMonth && waktuObj.getFullYear() === thisYear) {
-                tabelBulanan.appendChild(tr.cloneNode(true));
-              }
+              if (tglStr === todayStr) tabelHariIni.appendChild(tr.cloneNode(true));
+              if (waktuObj.getMonth() === thisMonth && waktuObj.getFullYear() === thisYear) tabelBulanan.appendChild(tr.cloneNode(true));
             }
           }
         } catch (err) {
@@ -1461,7 +1241,6 @@ function tampilkanDataPrestasi() {
     });
 }
 
-
 document.addEventListener("DOMContentLoaded", () => {
   const urlParams = new URLSearchParams(window.location.search);
   const isReview = urlParams.get("review") === "true";
@@ -1476,33 +1255,21 @@ document.addEventListener("DOMContentLoaded", () => {
     window.reviewInfo = { bab, paket, mapel, kurikulum, kelas };
   }
 
-document.querySelectorAll(".menu-link").forEach(link => {
-
-  link.addEventListener("click", function (e) {
-
-    const target = this.getAttribute("data-target");
-
-    // CEK LOGIN SAAT KLIK DATA PRESTASI
-    if (target === "data-prestasi") {
-
-      if (!window.loggedInEmail) {
-
-        e.preventDefault();
-
-        alert("Silakan login terlebih dahulu");
-
-        return;
+  document.querySelectorAll(".menu-link").forEach(link => {
+    link.addEventListener("click", function (e) {
+      const target = this.getAttribute("data-target");
+      if (target === "data-prestasi") {
+        if (!window.loggedInEmail) {
+          e.preventDefault();
+          alert("Silakan login terlebih dahulu");
+          return;
+        }
+        tampilkanDataPrestasi();
       }
-
-      tampilkanDataPrestasi();
-    }
-
+    });
   });
-
-});
 });
 </script>
-
 
 <!-- HALAMAN TESTIMONI -->
 <div class="halaman-konten" id="testimoni-page">
@@ -1512,14 +1279,12 @@ document.querySelectorAll(".menu-link").forEach(link => {
       Pengalaman nyata siswa dan orang tua yang telah belajar dan berlatih bersama <b>Bimbel Antiremed</b>.
     </p>
 
-    <!-- TOMBOL UNTUK MEMBUKA FORM ISIAN -->
     <div style="text-align: center; margin-bottom: 25px;">
       <button type="button" class="main-button" id="btn-buka-form-testi" style="width: auto; padding: 12px 30px;">
         ✍️ Tulis Testimoni Anda
       </button>
     </div>
 
-    <!-- ✍️ FORMULIR ISIAN TESTIMONI (Bisa Buka / Tutup) -->
     <div id="kotak-form-testimoni" style="display: none;" class="testimoni-form-card">
       <h3 style="color: #1565c0; margin-top: 0; text-align: center;">Tulis Pengalaman Belajar Anda</h3>
       <form id="form-testimoni">
@@ -1550,1932 +1315,807 @@ document.querySelectorAll(".menu-link").forEach(link => {
         </div>
 
         <div style="display: flex; justify-content: center; gap: 12px; margin-top: 15px;">
-          <button type="submit" class="main-button" style="width: 170px;">
-            🚀 Kirim
-          </button>
-          <button type="button" id="btn-tutup-form-testi" class="main-button" style="width: 140px; background: #78909c; border-color: #546e7a;">
-            Batal
-          </button>
+          <button type="submit" class="main-button" style="width: 170px;">🚀 Kirim</button>
+          <button type="button" id="btn-tutup-form-testi" class="main-button" style="width: 140px; background: #78909c; border-color: #546e7a;">Batal</button>
         </div>
       </form>
     </div>
 
-    <!-- DAFTAR KARTU TESTIMONI (GRID) -->
     <div class="testimoni-grid" id="daftar-kartu-testimoni">
-      <!-- Card 1 -->
       <div class="testimoni-card">
         <div class="testimoni-rating">⭐⭐⭐⭐⭐</div>
-        <p class="testimoni-quote">
-          "Latihan soal di Bimbel Antiremed sangat mirip dengan tipe soal UTBK dan TKA. Pembahasannya sangat detail dan sistem perankingan nilainya bikin tambah semangat belajar tiap hari!"
-        </p>
+        <p class="testimoni-quote">"Latihan soal di Bimbel Antiremed sangat mirip dengan tipe soal UTBK dan TKA. Pembahasannya sangat detail dan sistem perankingan nilainya bikin tambah semangat belajar tiap hari!"</p>
         <div class="testimoni-user">
           <div class="testimoni-avatar">AP</div>
-          <div class="testimoni-info">
-            <h4>Aditya Pratama</h4>
-            <span>Siswa SMA - Kelas 12</span>
-          </div>
+          <div class="testimoni-info"><h4>Aditya Pratama</h4><span>Siswa SMA - Kelas 12</span></div>
         </div>
       </div>
 
-      <!-- Card 2 -->
       <div class="testimoni-card">
         <div class="testimoni-rating">⭐⭐⭐⭐⭐</div>
-        <p class="testimoni-quote">
-          "Nilai ulangan harian matematika dan IPA saya naik drastis setelah rutin latihan paket soal di sini. Tampilan aplikasinya ringan dan gampang diakses lewat HP."
-        </p>
+        <p class="testimoni-quote">"Nilai ulangan harian matematika dan IPA saya naik drastis setelah rutin latihan paket soal di sini. Tampilan aplikasinya ringan dan gampang diakses lewat HP."</p>
         <div class="testimoni-user">
           <div class="testimoni-avatar">NS</div>
-          <div class="testimoni-info">
-            <h4>Naila Salsabila</h4>
-            <span>Siswi SMP - Kelas 9</span>
-          </div>
+          <div class="testimoni-info"><h4>Naila Salsabila</h4><span>Siswi SMP - Kelas 9</span></div>
         </div>
       </div>
 
-      <!-- Card 3 -->
       <div class="testimoni-card">
         <div class="testimoni-rating">⭐⭐⭐⭐⭐</div>
-        <p class="testimoni-quote">
-          "Laporan hasil kuis langsung dikirim otomatis ke nomor WhatsApp orang tua. Sangat transparan sehingga kami bisa memantau perkembangan belajar anak dari rumah."
-        </p>
+        <p class="testimoni-quote">"Laporan hasil kuis langsung dikirim otomatis ke nomor WhatsApp orang tua. Sangat transparan sehingga kami bisa memantau perkembangan belajar anak dari rumah."</p>
         <div class="testimoni-user">
           <div class="testimoni-avatar">BS</div>
-          <div class="testimoni-info">
-            <h4>Budi Santoso</h4>
-            <span>Orang Tua Siswa SD</span>
-          </div>
+          <div class="testimoni-info"><h4>Budi Santoso</h4><span>Orang Tua Siswa SD</span></div>
         </div>
       </div>
     </div>
 
-    <!-- Tombol Kembali -->
     <div style="text-align:center; margin-top: 35px;">
       <button class="main-button kembali-btn" type="button">KEMBALI</button>
     </div>
   </div>
 </div>
 
-
-<!-- Halaman Login -->
+<!-- ==========================================
+     HALAMAN LOGIN (SESUAI GAMBAR 1)
+     ========================================== -->
 <div class="halaman-konten" id="login-page">
-<form
-  class="styled-login-form"
-  id="login-form"
-  novalidate
->
-<h2>Login</h2>
-<input
-  id="login-email"
-  placeholder="Email"
-  type="email"
-/>
-
-<input
-  id="login-password"
-  placeholder="Password"
-  type="password"
-/>
-
-<!-- WADAH TOMBOL (KEMBALI DI KIRI, LOG IN DI KANAN) -->
-<div class="button-container">
-  <!-- 1. Tombol Kembali (Kiri) -->
-  <button
-    class="main-button"
-    id="login-kembali"
-    type="button"
-    onclick="
-      document.querySelectorAll('.halaman,.halaman-konten')
-        .forEach(el=>el.style.display='none');
-      document.getElementById('beranda')
-        .style.display='block';
-    "
-  >
-    Kembali
-  </button>
-
-  <!-- 2. Tombol Log In (Kanan) -->
-  <button class="main-button" id="login-submit" type="submit">
-    Log In
-  </button>
-</div>
-
-</form>
-</div>
-<!-- CSS TOMBOL DIMENSI 3 -->
- 
-<style>
-
-  /* GRID 5 KOLOM */
-  .grid-paket{
-    display:grid;
-    grid-template-columns:repeat(5, 1fr);
-    gap:20px;
-    width:100%;
-  }
-/* INFO PAKET */
-.info-paket{
-
-  display:flex;
-
-  flex-wrap:wrap;
-
-  gap:14px;
-
-  margin-bottom:25px;
-
-  padding:14px 18px;
-
-  background:#f5f7fb;
-
-  border-radius:14px;
-
-  border:1px solid #d7e3f5;
-}
-
-.info-paket div{
-
-  font-size:15px;
-
-  color:#333;
-
-  font-weight:500;
-}
-  /* RESPONSIVE */
-  @media(max-width:1200px){
-    .grid-paket{
-      grid-template-columns:repeat(4, 1fr);
-    }
-  }
-
-  @media(max-width:900px){
-    .grid-paket{
-      grid-template-columns:repeat(3, 1fr);
-    }
-  }
-
-  @media(max-width:700px){
-    .grid-paket{
-      grid-template-columns:repeat(2, 1fr);
-    }
-  }
-
-  @media(max-width:500px){
-    .grid-paket{
-      grid-template-columns:1fr;
-    }
-  }
-
-  /* TOMBOL */
-  .btn-paket{
-
-    width:30%;
-    height:90px;
-
-    background:
-      linear-gradient(145deg,#5aa9ff,#2f7fe0);
-
-    color:white;
-
-    border:none;
-
-    border-radius:18px;
-
-    font-size:18px;
-    font-weight:bold;
-
-    cursor:pointer;
-
-    padding:10px;
-
-    text-align:center;
-
-    box-shadow:
-      0 8px 0 #1f5fb5,
-      0 12px 20px rgba(0,0,0,0.25);
-
-    transition:all 0.15s ease;
-  }
-
-  .btn-paket:hover{
-
-    transform:translateY(-2px);
-
-    box-shadow:
-      0 10px 0 #1f5fb5,
-      0 15px 25px rgba(0,0,0,0.30);
-  }
-
-  .btn-paket:active{
-
-    transform:translateY(6px);
-
-    box-shadow:
-      0 2px 0 #1f5fb5,
-      0 4px 10px rgba(0,0,0,0.20);
-  }
-/* CARD */
-/* CARD */
-.card-paket{
-
-  width:100%;
-
-  background:white;
-
-  border-radius:20px;
-
-  overflow:hidden;
-
-  border:1px solid #dcdcdc;
-
-  box-shadow:
-    0 4px 12px rgba(0,0,0,0.08);
-}
-
-/* TOMBOL */
-.btn-paket{
-
-  width:100%;
-
-  border-radius:0;
-
-  margin:0;
-
-  box-shadow:none;
-
-  height:80px;
-
-  font-size:20px;
-}
-
-/* LIST */
-.subfolder-list{
-
-  display:flex;
-
-  flex-direction:column;
-
-  gap:8px;
-}
-
-/* ITEM */
-.subfolder-item{
-
-  display:flex;
-
-  justify-content:space-between;
-
-  align-items:center;
-
-  gap:20px;
-
-  background:#f5f5f5;
-
-  border:1px solid #ddd;
-
-  border-radius:12px;
-
-  padding:12px 14px;
-}
-
-/* NAMA */
-.subfolder-nama{
-
-  flex:1;
-
-  font-size:15px;
-
-  font-weight:700;
-}
-
-/* RADIO */
-.subfolder-radio{
-
-  display:flex;
-
-  gap:8px;
-
-  flex-wrap:wrap;
-}
-
-
-/* MOBILE */
-@media(max-width:700px){
-
-  .subfolder-item{
-
-    flex-direction:column;
-
-    align-items:flex-start;
-  }
-
-  .subfolder-radio{
-
-    width:100%;
-  }
-
-}
-
-/* TOMBOL FULL */
-.btn-paket{
-
-  width:100%;
-
-  border-radius:0;
-
-  margin:0;
-
-  box-shadow:none;
-
-  height:80px;
-
-  font-size:20px;
-}
-/* BODY CARD */
-.card-body{
-
-  padding:14px;
-
-  display:flex;
-
-  flex-direction:column;
-
-  gap:10px;
-
-  background:#fafafa;
-}
-/* ===================================
-TOMBOL 3 DIMENSI MODERN
-=================================== */
-
-.btn-3d{
-
-  padding:14px 26px;
-
-  border:none;
-
-  border-radius:16px;
-
-  font-size:17px;
-
-  font-weight:700;
-
-  color:white;
-
-  cursor:pointer;
-
-  transition:all 0.15s ease;
-
-  transform:translateY(0);
-
-}
-
-/* HIJAU */
-.btn-3d-green{
-
-  background:
-    linear-gradient(
-      145deg,
-      #4fd96b,
-      #1fa93f
-    );
-
-  box-shadow:
-    0 8px 0 #168530,
-    0 12px 20px rgba(0,0,0,0.25);
-
-}
-
-/* ABU */
-.btn-3d-gray{
-
-  background:
-    linear-gradient(
-      145deg,
-      #b5b5b5,
-      #8a8a8a
-    );
-
-  box-shadow:
-    0 8px 0 #666,
-    0 12px 20px rgba(0,0,0,0.25);
-
-}
-
-/* BIRU */
-.btn-3d-blue{
-
-  background:
-    linear-gradient(
-      145deg,
-      #59a9ff,
-      #2d7be5
-    );
-
-  box-shadow:
-    0 8px 0 #1f5fb5,
-    0 12px 20px rgba(0,0,0,0.25);
-
-}
-
-.btn-3d:hover{
-
-  transform:translateY(-2px);
-
-}
-
-.btn-3d:active{
-
-  transform:translateY(6px);
-
-}
-
-.btn-3d-green:active{
-
-  box-shadow:
-    0 2px 0 #168530,
-    0 4px 10px rgba(0,0,0,0.2);
-
-}
-
-.btn-3d-gray:active{
-
-  box-shadow:
-    0 2px 0 #666,
-    0 4px 10px rgba(0,0,0,0.2);
-
-}
-
-.btn-3d-blue:active{
-
-  box-shadow:
-    0 2px 0 #1f5fb5,
-    0 4px 10px rgba(0,0,0,0.2);
-
-}
-</style>
-<script>
-
-</script>
-<!-- HALAMAN KONFIRMASI PAKET -->
-<div
-  class="halaman-konten"
-  id="konfirmasi-paket-page"
-  style="display:none; padding:25px;"
->
-
-  <h2>
-    🧾 Konfirmasi Paket
-  </h2>
-
-  <div id="list-konfirmasi-paket">
-
-  </div>
-
-  <div class="button-group">
-
-    Total Bayar :
-    <span id="konfirmasi-total-bayar">
-      Rp 0
-    </span>
-
-  </div>
-
-  <div class="button-group">
-
-  <button
-    id="btn-lanjut-metode"
-    class="main-button">
-      ✅ OK
-    </button>
-
-    <button
+  <div class="auth-wrapper">
+    <form class="auth-card" id="login-form" novalidate>
       
-      id="btn-kembali-paket"
-      class="main-button">
-      ⬅️ Kembali
-    </button>
+      <!-- Icon Kotak Atas -->
+      <div class="auth-icon-box box-login">
+        <span class="auth-icon">🔐</span>
+      </div>
 
+      <h2 class="auth-title">Login Siswa</h2>
+      <p class="auth-desc">Masukkan email dan kata sandi Anda untuk mulai latihan soal kuis.</p>
+
+      <!-- Input Email -->
+      <div class="auth-group">
+        <label for="login-email">Email Terdaftar</label>
+        <div class="auth-input-box">
+          <span class="input-icon">✉️</span>
+          <input id="login-email" placeholder="nama@email.com" type="email" autocomplete="email" />
+        </div>
+      </div>
+
+      <!-- Input Password -->
+      <div class="auth-group">
+        <label for="login-password">Kata Sandi</label>
+        <div class="auth-input-box">
+          <span class="input-icon">🔒</span>
+          <input id="login-password" placeholder="Masukkan kata sandi" type="password" />
+        </div>
+      </div>
+
+      <!-- Tombol Aksi -->
+      <div class="auth-btn-group">
+        <button class="auth-btn btn-kembali kembali-btn" id="login-kembali" type="button">
+          ⬅ Kembali
+        </button>
+        <button class="auth-btn btn-submit" id="login-submit" type="submit">
+          🚀 Log In
+        </button>
+      </div>
+
+      <!-- Tautan Bawah -->
+      <div class="auth-footer-link">
+        Belum punya akun? <a href="#" onclick="window.tampilkanHalaman('signup-page'); return false;">Daftar Sekarang (Sign Up)</a>
+      </div>
+
+    </form>
   </div>
-
 </div>
 
-<script>
 
-// ===============================
-// TAMPILKAN HALAMAN DAFTAR PAKET
-// ===============================
-document
-  .getElementById(
-    "btn-konfirmasi-paket"
-  )
-  .addEventListener(
-    "click",
-    function () {
-
-      const checkedRadios =
-        document.querySelectorAll(
-          '.subfolder-radio input[type="radio"]:checked'
-        );
-
-      if (checkedRadios.length === 0) {
-
-        alert(
-          "⚠️ Pilih paket terlebih dahulu"
-        );
-
-        return;
-      }
-
-      const container =
-        document.getElementById(
-          "list-konfirmasi-paket"
-        );
-
-      const totalEl =
-        document.getElementById(
-          "konfirmasi-total-bayar"
-        );
-
-      container.innerHTML = "";
-
-      let total = 0;
-
-      checkedRadios.forEach(radio => {
-
-        const card =
-          radio.closest(
-            ".subfolder-item"
-          );
-
-        const namaPaket =
-          card.querySelector(
-            ".subfolder-nama"
-          ).textContent;
-
-        const jenis =
-          radio.parentElement.querySelector(
-            ".radio-title"
-          ).textContent;
-
-        const hargaText =
-          radio.parentElement.querySelector(
-            ".radio-price"
-          ).textContent;
-
-        const harga =
-          parseInt(
-            hargaText.replace(/[^\d]/g, "")
-          ) || 0;
-
-        total += harga;
-
-        const div =
-          document.createElement("div");
-
-        div.style = `
-          background:white;
-          border:1px solid #ddd;
-          border-radius:12px;
-          padding:14px;
-          margin-bottom:12px;
-        `;
-
-        div.innerHTML = `
-
-          <div style="
-            font-size:16px;
-            font-weight:bold;
-          ">
-            ${namaPaket}
-          </div>
-
-          <div style="
-            margin-top:8px;
-          ">
-            Jenis :
-            <strong>${jenis}</strong>
-          </div>
-
-          <div style="
-            margin-top:8px;
-            color:green;
-            font-weight:bold;
-          ">
-            ${hargaText}
-          </div>
-
-        `;
-
-        container.appendChild(div);
-
-      });
-
-      totalEl.textContent =
-        "Rp " +
-        total.toLocaleString(
-          "id-ID"
-        );
-
-      // pindah halaman
-      document
-        .querySelectorAll(
-          ".halaman, .halaman-konten"
-        )
-        .forEach(
-          el => el.style.display = "none"
-        );
-
-      document
-        .getElementById(
-          "konfirmasi-paket-page"
-        )
-        .style.display = "block";
-
-    }
-  );
-
-// ===============================
-// KEMBALI KE DAFTAR PAKET
-// ===============================
-document
-  .getElementById(
-    "btn-kembali-paket"
-  )
-  .addEventListener(
-    "click",
-    function () {
-
-      document
-        .querySelectorAll(
-          ".halaman, .halaman-konten"
-        )
-        .forEach(
-          el => el.style.display = "none"
-        );
-
-      document
-        .getElementById(
-          "daftar-paket"
-        )
-        .style.display = "block";
-
-    }
-  );
-
-// ===============================
-// LANJUT KE METODE BAYAR
-// ===============================
-document
-  .getElementById(
-    "btn-lanjut-metode"
-  )
-  .addEventListener(
-    "click",
-    function () {
-
-      document
-        .querySelectorAll(
-          ".halaman, .halaman-konten"
-        )
-        .forEach(
-          el => el.style.display = "none"
-        );
-
-      document
-        .getElementById(
-          "metode-bayar-page"
-        )
-        .style.display = "block";
-
-    }
-  );
-
-</script>
-<div
-
-  class="halaman-konten"
-  id="metode-bayar-page"
-  style="display:none;"
->
-
-  <h2 class="judul-bayar">
-  Pilih Metode Pembayaran
-</h2>
-
-<div class="metode-grid">
-
-  <label class="metode-item">
-    <input
-      type="radio"
-      name="metodePembayaran"
-      value="QRIS"
-      checked
-    >
-    QRIS
-  </label>
-
-  <label class="metode-item">
-    <input
-      type="radio"
-      name="metodePembayaran"
-      value="DANA"
-    >
-    DANA
-  </label>
-
-  <label class="metode-item">
-    <input
-      type="radio"
-      name="metodePembayaran"
-      value="GOPAY"
-    >
-    GOPAY
-  </label>
-
-  <label class="metode-item">
-    <input
-      type="radio"
-      name="metodePembayaran"
-      value="SHOPEEPAY"
-    >
-    SHOPEEPAY
-  </label>
-
-  <label class="metode-item">
-    <input
-      type="radio"
-      name="metodePembayaran"
-      value="TRANSFER"
-    >
-    TRANSFER
-  </label>
-
-</div>
-
+<!-- HALAMAN KONFIRMASI PAKET -->
+<div class="halaman-konten" id="konfirmasi-paket-page" style="display:none; padding:25px;">
+  <h2>🧾 Konfirmasi Paket</h2>
+  <div id="list-konfirmasi-paket"></div>
+  <div class="button-group">Total Bayar : <span id="konfirmasi-total-bayar">Rp 0</span></div>
   <div class="button-group">
-
-<button
-  class="main-button"
-  onclick="
-    document
-      .querySelectorAll(
-        '.halaman,.halaman-konten'
-      )
-      .forEach(el=>el.style.display='none');
-
-    document.getElementById(
-      'konfirmasi-paket-page'
-    ).style.display='block';
-">
-⬅️ Kembali
-</button>
-
+    <button id="btn-lanjut-metode" class="main-button">✅ OK</button>
+    <button id="btn-kembali-paket" class="main-button">⬅️ Kembali</button>
+  </div>
 </div>
 
-</div>
-
- <!-- HALAMAN KONFIRMASI PEMBAYARAN -->
-<div
-  class="halaman-konten"
-  id="konfirmasi-pembayaran-page"
-  style="
-    display:none;
-    padding:25px;
-  "
->
-
-  <h2>
-    📤 Konfirmasi Pembayaran
-  </h2>
-
-  <div style="
-    background:white;
-    border-radius:18px;
-    padding:22px;
-    border:1px solid #ddd;
-    box-shadow:
-      0 4px 12px rgba(0,0,0,0.08);
-    margin-top:20px;
-  ">
-
-    <!-- TANGGAL -->
-    <div style="margin-bottom:18px;">
-
-      <div style="
-        font-weight:bold;
-        margin-bottom:6px;
-      ">
-        Tanggal
-      </div>
-
-      <input
-        type="text"
-        id="form-tanggal"
-        readonly
-        style="
-          width:100%;
-          padding:12px;
-          border-radius:10px;
-          border:1px solid #ccc;
-        "
-      >
-
-    </div>
-
-    <!-- EMAIL -->
-    <div style="margin-bottom:18px;">
-
-      <div style="
-        font-weight:bold;
-        margin-bottom:6px;
-      ">
-        Email
-      </div>
-
-      <input
-        type="text"
-        id="form-email"
-        readonly
-        style="
-          width:100%;
-          padding:12px;
-          border-radius:10px;
-          border:1px solid #ccc;
-        "
-      >
-
-    </div>
-
-    <!-- NAMA -->
-    <div style="margin-bottom:18px;">
-
-      <div style="
-        font-weight:bold;
-        margin-bottom:6px;
-      ">
-        Nama
-      </div>
-
-      <input
-        type="text"
-        id="form-nama"
-        readonly
-        style="
-          width:100%;
-          padding:12px;
-          border-radius:10px;
-          border:1px solid #ccc;
-        "
-      >
-
-    </div>
-
-    <!-- PAKET -->
-    <div style="margin-bottom:18px;">
-
-      <div style="
-        font-weight:bold;
-        margin-bottom:6px;
-      ">
-        Paket
-      </div>
-
-      <textarea
-        id="form-paket"
-        readonly
-        style="
-          width:100%;
-          min-height:120px;
-          padding:12px;
-          border-radius:10px;
-          border:1px solid #ccc;
-        "
-      ></textarea>
-
-    </div>
-
-    <!-- JENIS -->
-    <div style="margin-bottom:18px;">
-
-      <div style="
-        font-weight:bold;
-        margin-bottom:6px;
-      ">
-        Jenis Paket
-      </div>
-
-      <input
-        type="text"
-        id="form-jenis"
-        readonly
-        style="
-          width:100%;
-          padding:12px;
-          border-radius:10px;
-          border:1px solid #ccc;
-        "
-      >
-
-    </div>
-
-    <!-- TOTAL -->
-    <div style="margin-bottom:18px;">
-
-      <div style="
-        font-weight:bold;
-        margin-bottom:6px;
-      ">
-        Total Bayar
-      </div>
-
-      <input
-        type="text"
-        id="form-total"
-        readonly
-        style="
-          width:100%;
-          padding:12px;
-          border-radius:10px;
-          border:1px solid #ccc;
-          font-weight:bold;
-          color:#1565c0;
-        "
-      >
-
-    </div>
-
-    <!-- METODE -->
-    <div style="margin-bottom:18px;">
-
-      <div style="
-        font-weight:bold;
-        margin-bottom:6px;
-      ">
-        Metode Bayar
-      </div>
-
-      <input
-        type="text"
-        id="form-metode"
-        readonly
-        style="
-          width:100%;
-          padding:12px;
-          border-radius:10px;
-          border:1px solid #ccc;
-        "
-      >
-
-    </div>
-
-    <!-- UPLOAD -->
-    <div style="margin-bottom:18px;">
-
-      <div style="
-        font-weight:bold;
-        margin-bottom:6px;
-      ">
-        Upload Bukti Pembayaran
-      </div>
-
-      <input
-        type="file"
-        id="form-bukti"
-        accept="image/*"
-        style="
-          width:100%;
-          padding:10px;
-        "
-      >
-
-    </div>
-
-  </div>
-
-      <div class="button-group">
-
-  <button
-    id="btn-kirim-konfirmasi"
-    class="main-button">
-    ✅ Kirim Konfirmasi
-  </button>
-
-  <button
-    id="btn-kembali-konfirmasi-bayar"
-    class="main-button">
-    ⬅️ Kembali
-  </button>
-
-</div>
-
-    
-
-  </div>
-
-</div>
-<!-- HALAMAN DETAIL PEMBAYARAN -->
-<div
-
-  class="halaman-konten"
-  id="detail-pembayaran-page"
-  style="
-    display:none;
-    padding:25px;
-  "
->
-
-  <h2>
-    💳 Detail Pembayaran
-  </h2>
-
-  <div style="
-    background:white;
-    border-radius:18px;
-    padding:22px;
-    border:1px solid #ddd;
-    box-shadow:
-      0 4px 12px rgba(0,0,0,0.08);
-    margin-top:20px;
-  ">
-
-    <div style="
-      font-size:18px;
-      font-weight:bold;
-      margin-bottom:18px;
-    ">
-      Metode :
-      <span id="detail-metode-bayar">
-        -
-      </span>
-    </div>
-
-    <div style="
-      margin-bottom:12px;
-      font-size:16px;
-    ">
-      Nama Bank :
-      <strong>
-        BANK DKI
-      </strong>
-    </div>
-
-    <div style="
-      margin-bottom:12px;
-      font-size:16px;
-    ">
-      Nomor Rekening :
-    </div>
-
-    <div style="
-      background:#f5f5f5;
-      padding:18px;
-      border-radius:14px;
-      font-size:28px;
-      font-weight:bold;
-      letter-spacing:2px;
-      text-align:center;
-      margin-bottom:18px;
-    ">
-      30320028095
-    </div>
-
-    <div style="
-      margin-bottom:12px;
-      font-size:16px;
-    ">
-      Atas Nama :
-      <strong>
-        OSDIRWAN OSMAN
-      </strong>
-    </div>
-
-    <div style="
-      margin-top:20px;
-      padding:16px;
-      background:#eef7ff;
-      border-radius:12px;
-      border:1px solid #cfe4ff;
-    ">
-
-      <div style="
-        font-weight:bold;
-        margin-bottom:8px;
-      ">
-        Total Pembayaran
-      </div>
-
-      <div
-        id="detail-total-bayar"
-        style="
-          font-size:30px;
-          color:#1565c0;
-          font-weight:bold;
-        "
-      >
-        Rp 0
-      </div>
-
-    </div>
-
-    <div style="
-      margin-top:20px;
-      line-height:1.8;
-      color:#444;
-    ">
-
-      <strong>
-        Instruksi Pembayaran:
-      </strong>
-
-      <ol style="
-        padding-left:20px;
-      ">
-        <li>
-          Transfer sesuai total pembayaran
-        </li>
-
-        <li>
-          Simpan bukti transfer
-        </li>
-
-        <li>
-          Klik tombol Saya Sudah Bayar
-        </li>
-
-        <li>
-          Admin akan memverifikasi pembayaran
-        </li>
-      </ol>
-
-    </div>
-
-  </div>
-
-    <div class="button-group">
-    <button
-      id="btn-sudah-bayar"
-      class="main-button">
-      ✅ Saya Sudah Bayar
-    </button>
-    <button
-      id="btn-kembali-metode"
-      class="main-button">
-      ⬅️ Kembali
-    </button>
-
-
-
-  </div>
 <script>
+document.getElementById("btn-konfirmasi-paket").addEventListener("click", function () {
+  const checkedRadios = document.querySelectorAll('.subfolder-radio input[type="radio"]:checked');
+  if (checkedRadios.length === 0) {
+    alert("⚠️ Pilih paket terlebih dahulu");
+    return;
+  }
 
-// ===============================
-// PILIH METODE PEMBAYARAN
-// ===============================
-document
-  .querySelectorAll(".metode-item")
-  .forEach(btn => {
+  const container = document.getElementById("list-konfirmasi-paket");
+  const totalEl = document.getElementById("konfirmasi-total-bayar");
+  container.innerHTML = "";
+  let total = 0;
 
-    btn.addEventListener(
-      "click",
-      function () {
+  checkedRadios.forEach(radio => {
+    const card = radio.closest(".subfolder-item");
+    const namaPaket = card.querySelector(".subfolder-nama").textContent;
+    const jenis = radio.parentElement.querySelector(".radio-title").textContent;
+    const hargaText = radio.parentElement.querySelector(".radio-price").textContent;
+    const harga = parseInt(hargaText.replace(/[^\d]/g, "")) || 0;
+    total += harga;
 
-        const metode =
-          this.textContent.trim();
+    const div = document.createElement("div");
+    div.style = `background:white; border:1px solid #ddd; border-radius:12px; padding:14px; margin-bottom:12px;`;
+    div.innerHTML = `
+      <div style="font-size:16px; font-weight:bold;">${namaPaket}</div>
+      <div style="margin-top:8px;">Jenis : <strong>${jenis}</strong></div>
+      <div style="margin-top:8px; color:green; font-weight:bold;">${hargaText}</div>
+    `;
+    container.appendChild(div);
+  });
 
-        // ambil total
-        const total =
-          document.getElementById(
-            "konfirmasi-total-bayar"
-          ).textContent;
-
-        // tampilkan metode
-        document.getElementById(
-          "detail-metode-bayar"
-        ).textContent =
-          metode;
-
-        // tampilkan total
-        document.getElementById(
-          "detail-total-bayar"
-        ).textContent =
-          total;
-
-        // pindah halaman
-        document
-          .querySelectorAll(
-            ".halaman, .halaman-konten"
-          )
-          .forEach(
-            el => el.style.display = "none"
-          );
-
-        document
-          .getElementById(
-            "detail-pembayaran-page"
-          )
-          .style.display = "block";
-
-      }
-    );
-
+  totalEl.textContent = "Rp " + total.toLocaleString("id-ID");
+  window.tampilkanHalaman("konfirmasi-paket-page");
 });
 
-
-// ===============================
-// KEMBALI KE KONFIRMASI PAKET
-// ===============================
-document
-  .getElementById(
-    "btn-kembali-metode"
-  )
-  .addEventListener(
-    "click",
-    function () {
-
-      document
-        .querySelectorAll(
-          ".halaman, .halaman-konten"
-        )
-        .forEach(
-          el => el.style.display = "none"
-        );
-
-      document
-        .getElementById(
-          "metode-bayar-page"
-        )
-        .style.display = "block";
-
-    }
-  );
-
-// ===============================
-// HALAMAN DETAIL PEMBAYARAN
-// ===============================
-document
-  .getElementById(
-    "btn-sudah-bayar"
-  )
-  .addEventListener(
-    "click",
-    function () {
-
-      // tanggal
-      const now =
-        new Date();
-
-      document.getElementById(
-        "form-tanggal"
-      ).value =
-        now.toLocaleString("id-ID");
-
-      // email
-      document.getElementById(
-        "form-email"
-      ).value =
-        window.loggedInEmail || "";
-
-      // nama
-      document.getElementById(
-        "form-nama"
-      ).value =
-        window.loggedInNama || "";
-
-      // metode bayar
-      document.getElementById(
-        "form-metode"
-      ).value =
-        document.getElementById(
-          "detail-metode-bayar"
-        ).textContent;
-
-      // total bayar
-      document.getElementById(
-        "form-total"
-      ).value =
-        document.getElementById(
-          "detail-total-bayar"
-        ).textContent;
-
-      // paket
-      const checkedRadios =
-        document.querySelectorAll(
-          '.subfolder-radio input[type="radio"]:checked'
-        );
-
-      const paketList = [];
-
-      const jenisList = [];
-
-      checkedRadios.forEach(radio => {
-
-        const item =
-          radio.closest(
-            ".subfolder-item"
-          );
-
-        const namaPaket =
-          item.querySelector(
-            ".subfolder-nama"
-          ).textContent.trim();
-
-        const radioBox =
-          radio.parentElement;
-
-        const jenis =
-          radioBox.querySelector(
-            ".radio-title"
-          ).textContent.trim();
-
-        paketList.push(
-          namaPaket
-        );
-
-        jenisList.push(
-          jenis
-        );
-
-      });
-
-      document.getElementById(
-        "form-paket"
-      ).value =
-        paketList.join("\n");
-
-      document.getElementById(
-        "form-jenis"
-      ).value =
-        jenisList.join(", ");
-
-      // pindah halaman
-      document
-        .querySelectorAll(
-          ".halaman, .halaman-konten"
-        )
-        .forEach(
-          el => el.style.display = "none"
-        );
-
-      document
-        .getElementById(
-          "konfirmasi-pembayaran-page"
-        )
-        .style.display = "block";
-
-    }
-  );
-
-
-// ===============================
-// KEMBALI
-// ===============================
-document
-  .getElementById(
-    "btn-kembali-konfirmasi-bayar"
-  )
-  .addEventListener(
-    "click",
-    function () {
-
-      document
-        .querySelectorAll(
-          ".halaman, .halaman-konten"
-        )
-        .forEach(
-          el => el.style.display = "none"
-        );
-
-      document
-        .getElementById(
-          "detail-pembayaran-page"
-        )
-        .style.display = "block";
-
-    }
-  );
-const WEB_APP_URL =
-"https://script.google.com/macros/s/AKfycbxKyvCxR6rerlgUuJ6yioGsEt-oq17lLnNrt2DATUYgR28IPcvHOktuw5NKV3ZJ3ypl/exec";
-// ===============================
-// KIRIM KONFIRMASI
-// ===============================
-document
-  .getElementById(
-    "btn-kirim-konfirmasi"
-  )
-  .addEventListener(
-    "click",
-    function () {
-
-      const file =
-        document.getElementById(
-          "form-bukti"
-        ).files[0];
-
-      if (!file) {
-
-        alert(
-          "⚠️ Upload bukti pembayaran terlebih dahulu"
-        );
-
-        return;
-      }
-
-      const reader =
-        new FileReader();
-
-      reader.onload =
-        async function(e){
-
-          const base64 =
-            e.target.result
-              .split(",")[1];
-
-          const now = new Date();
-
-const tanggalKirim =
-  now.getFullYear() +
-  String(now.getMonth()+1).padStart(2,"0") +
-  String(now.getDate()).padStart(2,"0") +
-  "-" +
-  String(now.getHours()).padStart(2,"0") +
-  String(now.getMinutes()).padStart(2,"0") +
-  String(now.getSeconds()).padStart(2,"0");
-
-const nama =
-  document.getElementById(
-    "form-nama"
-  ).value.trim();
-
-const email =
-  document.getElementById(
-    "form-email"
-  ).value.trim();
-
-const ext =
-  file.name
-    .split(".")
-    .pop();
-
-const data = {
-
-  email: email,
-
-  nama: nama,
-
-  paket:
-    document.getElementById(
-      "form-paket"
-    ).value,
-
-  jenis:
-    document.getElementById(
-      "form-jenis"
-    ).value,
-
-  metode:
-    document.getElementById(
-      "form-metode"
-    ).value,
-
-  total:
-    document.getElementById(
-      "form-total"
-    ).value,
-
-  harga:
-    window.hargaDipilih || "",
-
-  fileName:
-    `${tanggalKirim} - ${nama} - ${email}.${ext}`,
-
-  mimeType:
-    file.type,
-
-  fileData:
-    base64
-
-};
-
-          try {
-  console.log(data.paket);
-            const response =
-  await fetch(
-    WEB_APP_URL,
-    {
-      method: "POST",
-      
-      body: JSON.stringify(data)
-    }
-  );
-
-
-
-            const result =
-              await response.json();
-
-            if(result.success){
-
-              alert(
-        "✅ Konfirmasi pembayaran berhasil dikirim. Mohon tunggu verifikasinya"
-      );
-
-      document
-        .querySelectorAll(
-          ".halaman,.halaman-konten,#identity-form,#login-page,#signup-page,#metode-bayar-page,#quiz-box,#leaderboard"
-        )
-        .forEach(
-          el => el.style.display = "none"
-        );
-
-      document.getElementById(
-        "beranda"
-      ).style.display = "block";
-              
-            } else {
-
-              alert(
-                "❌ " +
-                result.error
-              );
-
-            }
-
-          } catch(err){
-
-            alert(
-              err.message
-            );
-
-          }
-
-        };
-
-      reader.readAsDataURL(
-        file
-      );
-
-    }
-  );
+document.getElementById("btn-kembali-paket").addEventListener("click", function () {
+  window.tampilkanHalaman("daftar-paket");
+});
+
+document.getElementById("btn-lanjut-metode").addEventListener("click", function () {
+  window.tampilkanHalaman("metode-bayar-page");
+});
 </script>
+
+<!-- METODE BAYAR -->
+<div class="halaman-konten" id="metode-bayar-page" style="display:none;">
+  <h2 class="judul-bayar">Pilih Metode Pembayaran</h2>
+  <div class="metode-grid">
+    <label class="metode-item"><input type="radio" name="metodePembayaran" value="QRIS" checked> QRIS</label>
+    <label class="metode-item"><input type="radio" name="metodePembayaran" value="DANA"> DANA</label>
+    <label class="metode-item"><input type="radio" name="metodePembayaran" value="GOPAY"> GOPAY</label>
+    <label class="metode-item"><input type="radio" name="metodePembayaran" value="SHOPEEPAY"> SHOPEEPAY</label>
+    <label class="metode-item"><input type="radio" name="metodePembayaran" value="TRANSFER"> TRANSFER</label>
+  </div>
+  <div class="button-group">
+    <button class="main-button" onclick="window.tampilkanHalaman('konfirmasi-paket-page');">⬅️ Kembali</button>
+  </div>
 </div>
 
-</body>
-</html>
+<!-- DETAIL PEMBAYARAN -->
+<div class="halaman-konten" id="detail-pembayaran-page" style="display:none; padding:25px;">
+  <h2>💳 Detail Pembayaran</h2>
+  <div style="background:white; border-radius:18px; padding:22px; border:1px solid #ddd; box-shadow:0 4px 12px rgba(0,0,0,0.08); margin-top:20px;">
+    <div style="font-size:18px; font-weight:bold; margin-bottom:18px;">
+      Metode : <span id="detail-metode-bayar">-</span>
+    </div>
+
+    <div id="box-qris-dinamis" style="display:none; text-align:center; padding:15px; margin-bottom:15px;">
+      <div style="font-size:18px; font-weight:bold; color:#d32f2f; margin-bottom:5px;">QRIS NASIONAL</div>
+      <div style="font-weight:bold; color:#333;">BIMBEL ANTIREMED</div>
+      <div style="font-size:12px; color:#777; margin-bottom:12px;">NMID: ID1020000000000 / OSDIRWAN OSMAN</div>
+      <div style="display:inline-block; padding:12px; border:2px solid #ddd; border-radius:15px; background:#fff; box-shadow:0 4px 10px rgba(0,0,0,0.1);">
+        <img id="gambar-qris" src="" alt="Barcode QRIS" style="width:230px; height:230px; display:block;" />
+      </div>
+      <div style="font-size:13px; color:#555; margin-top:12px; background:#f9f9f9; padding:8px 12px; border-radius:8px; display:inline-block;">
+        📱 Buka aplikasi <b>BCA, BRImo, Livin Mandiri, BNI, GoPay, OVO, DANA, ShopeePay</b> lalu Scan barcode di atas.
+      </div>
+    </div>
+
+    <div id="box-transfer-bank">
+      <div style="margin-bottom:12px; font-size:16px;">Nama Bank : <strong>BANK DKI</strong></div>
+      <div style="margin-bottom:12px; font-size:16px;">Nomor Rekening :</div>
+      <div style="background:#f5f5f5; padding:18px; border-radius:14px; font-size:28px; font-weight:bold; letter-spacing:2px; text-align:center; margin-bottom:18px;">
+        30320028095
+      </div>
+      <div style="margin-bottom:12px; font-size:16px;">Atas Nama : <strong>OSDIRWAN OSMAN</strong></div>
+    </div>
+
+    <div style="margin-top:20px; padding:16px; background:#eef7ff; border-radius:12px; border:1px solid #cfe4ff;">
+      <div style="font-weight:bold; margin-bottom:8px;">Total Pembayaran</div>
+      <div id="detail-total-bayar" style="font-size:30px; color:#1565c0; font-weight:bold;">Rp 0</div>
+    </div>
+
+    <div style="margin-top:20px; line-height:1.8; color:#444;">
+      <strong>Instruksi Pembayaran:</strong>
+      <ol style="padding-left:20px;">
+        <li>Selesaikan pembayaran sesuai nominal di atas.</li>
+        <li>Simpan bukti screenshot pembayaran.</li>
+        <li>Klik tombol <b>Saya Sudah Bayar</b> di bawah.</li>
+        <li>Unggah bukti transfer dan kirim konfirmasi.</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="button-group">
+    <button id="btn-sudah-bayar" class="main-button">✅ Saya Sudah Bayar</button>
+    <button id="btn-kembali-metode" class="main-button">⬅️ Kembali</button>
+  </div>
+</div>
+
+<!-- KONFIRMASI PEMBAYARAN -->
+<div class="halaman-konten" id="konfirmasi-pembayaran-page" style="display:none; padding:25px;">
+  <h2>📤 Konfirmasi Pembayaran</h2>
+  <div style="background:white; border-radius:18px; padding:22px; border:1px solid #ddd; box-shadow: 0 4px 12px rgba(0,0,0,0.08); margin-top:20px;">
+    <div style="margin-bottom:18px;">
+      <div style="font-weight:bold; margin-bottom:6px;">Tanggal</div>
+      <input type="text" id="form-tanggal" readonly style="width:100%; padding:12px; border-radius:10px; border:1px solid #ccc;">
+    </div>
+    <div style="margin-bottom:18px;">
+      <div style="font-weight:bold; margin-bottom:6px;">Email</div>
+      <input type="text" id="form-email" readonly style="width:100%; padding:12px; border-radius:10px; border:1px solid #ccc;">
+    </div>
+    <div style="margin-bottom:18px;">
+      <div style="font-weight:bold; margin-bottom:6px;">Nama</div>
+      <input type="text" id="form-nama" readonly style="width:100%; padding:12px; border-radius:10px; border:1px solid #ccc;">
+    </div>
+    <div style="margin-bottom:18px;">
+      <div style="font-weight:bold; margin-bottom:6px;">Paket</div>
+      <textarea id="form-paket" readonly style="width:100%; min-height:120px; padding:12px; border-radius:10px; border:1px solid #ccc;"></textarea>
+    </div>
+    <div style="margin-bottom:18px;">
+      <div style="font-weight:bold; margin-bottom:6px;">Jenis Paket</div>
+      <input type="text" id="form-jenis" readonly style="width:100%; padding:12px; border-radius:10px; border:1px solid #ccc;">
+    </div>
+    <div style="margin-bottom:18px;">
+      <div style="font-weight:bold; margin-bottom:6px;">Total Bayar</div>
+      <input type="text" id="form-total" readonly style="width:100%; padding:12px; border-radius:10px; border:1px solid #ccc; font-weight:bold; color:#1565c0;">
+    </div>
+    <div style="margin-bottom:18px;">
+      <div style="font-weight:bold; margin-bottom:6px;">Metode Bayar</div>
+      <input type="text" id="form-metode" readonly style="width:100%; padding:12px; border-radius:10px; border:1px solid #ccc;">
+    </div>
+    <div style="margin-bottom:18px;">
+      <div style="font-weight:bold; margin-bottom:6px;">Upload Bukti Pembayaran</div>
+      <input type="file" id="form-bukti" accept="image/*" style="width:100%; padding:10px;">
+    </div>
+  </div>
+
+  <div class="button-group">
+    <button id="btn-kirim-konfirmasi" class="main-button">✅ Kirim Konfirmasi</button>
+    <button id="btn-kembali-konfirmasi-bayar" class="main-button">⬅️ Kembali</button>
+  </div>
+</div>
+
 <script>
-document.addEventListener(
-  "DOMContentLoaded",
-  async () => {
+document.querySelectorAll(".metode-item").forEach(btn => {
+  btn.addEventListener("click", function () {
+    const metode = this.textContent.trim();
+    const total = document.getElementById("konfirmasi-total-bayar").textContent;
+    document.getElementById("detail-metode-bayar").textContent = metode;
+    document.getElementById("detail-total-bayar").textContent = total;
+    window.tampilkanHalaman("detail-pembayaran-page");
+  });
+});
 
-    const menu =
-      document.getElementById(
-        "menu-belajar-dinamis"
-      );
+document.getElementById("btn-kembali-metode").addEventListener("click", function () {
+  window.tampilkanHalaman("metode-bayar-page");
+});
 
-    if (!menu) return;
+document.getElementById("btn-sudah-bayar").addEventListener("click", function () {
+  const now = new Date();
+  document.getElementById("form-tanggal").value = now.toLocaleString("id-ID");
+  document.getElementById("form-email").value = window.loggedInEmail || "";
+  document.getElementById("form-nama").value = window.loggedInNama || "";
+  document.getElementById("form-metode").value = document.getElementById("detail-metode-bayar").textContent;
+  document.getElementById("form-total").value = document.getElementById("detail-total-bayar").textContent;
+
+  const checkedRadios = document.querySelectorAll('.subfolder-radio input[type="radio"]:checked');
+  const paketList = [];
+  const jenisList = [];
+
+  checkedRadios.forEach(radio => {
+    const item = radio.closest(".subfolder-item");
+    paketList.push(item.querySelector(".subfolder-nama").textContent.trim());
+    jenisList.push(radio.parentElement.querySelector(".radio-title").textContent.trim());
+  });
+
+  document.getElementById("form-paket").value = paketList.join("\n");
+  document.getElementById("form-jenis").value = jenisList.join(", ");
+  window.tampilkanHalaman("konfirmasi-pembayaran-page");
+});
+
+document.getElementById("btn-kembali-konfirmasi-bayar").addEventListener("click", function () {
+  window.tampilkanHalaman("detail-pembayaran-page");
+});
+
+const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxKyvCxR6rerlgUuJ6yioGsEt-oq17lLnNrt2DATUYgR28IPcvHOktuw5NKV3ZJ3ypl/exec";
+
+document.getElementById("btn-kirim-konfirmasi").addEventListener("click", function () {
+  const file = document.getElementById("form-bukti").files[0];
+  if (!file) {
+    alert("⚠️ Upload bukti pembayaran terlebih dahulu");
+    return;
+  }
+
+  const reader = new FileReader();
+  reader.onload = async function(e){
+    const base64 = e.target.result.split(",")[1];
+    const now = new Date();
+    const tanggalKirim = now.getFullYear() +
+      String(now.getMonth()+1).padStart(2,"0") +
+      String(now.getDate()).padStart(2,"0") + "-" +
+      String(now.getHours()).padStart(2,"0") +
+      String(now.getMinutes()).padStart(2,"0") +
+      String(now.getSeconds()).padStart(2,"0");
+
+    const nama = document.getElementById("form-nama").value.trim();
+    const email = document.getElementById("form-email").value.trim();
+    const ext = file.name.split(".").pop();
+
+    const data = {
+      email: email,
+      nama: nama,
+      paket: document.getElementById("form-paket").value,
+      jenis: document.getElementById("form-jenis").value,
+      metode: document.getElementById("form-metode").value,
+      total: document.getElementById("form-total").value,
+      harga: window.hargaDipilih || "",
+      fileName: `${tanggalKirim} - ${nama} - ${email}.${ext}`,
+      mimeType: file.type,
+      fileData: base64
+    };
 
     try {
-
-      const res =
-        await fetch(
-          "https://opensheet.elk.sh/1DKNM74sV4SAVkOPmeSfCvQWmUxY8RDVrPmW6yuyi6Ww/Sheet1"
-        );
-      document
-  .querySelectorAll(
-    '[id^="belajar-"]'
-  )
-  .forEach(el => el.remove());
-      const data =
-        await res.json();
-
-      menu.innerHTML = "";
-
-      const daftar =
-        [...new Set(
-          data.map(
-            row =>
-              row[
-                Object.keys(row)[1]
-              ]
-          )
-        )]
-        .filter(Boolean);
-
-      if (daftar.length === 0) {
-
-        menu.innerHTML =
-          "<li><a href='#'>Data kosong</a></li>";
-
-        return;
-      }
-
-      daftar.forEach(nama => {
-
-        menu.innerHTML += `
-          <li>
-            <a href="#">
-              ${nama}
-            </a>
-          </li>
-        `;
-
+      const response = await fetch(WEB_APP_URL, {
+        method: "POST",
+        body: JSON.stringify(data)
       });
-
-    } catch(err) {
-
-      console.error(err);
-
-      menu.innerHTML =
-        "<li><a href='#'>Gagal memuat</a></li>";
-
+      const result = await response.json();
+      if(result.success){
+        alert("✅ Konfirmasi pembayaran berhasil dikirim. Mohon tunggu verifikasinya");
+        window.tampilkanHalaman("beranda");
+      } else {
+        alert("❌ " + result.error);
+      }
+    } catch(err){
+      alert(err.message);
     }
-
-  }
-);
-</script>
-<script>
-
-</script>
-
-<script>
-document.addEventListener("DOMContentLoaded", () => {
-  const loginLink = [...document.querySelectorAll('li a')].find(a => a.textContent.trim() === "Log in");
-if (loginLink) {
-  loginLink.onclick = (e) => { e.preventDefault(); window.tampilkanHalaman("login-page"); };
-}
-
-// Klik menu Sign Up
-const signupLink = [...document.querySelectorAll('li a')].find(a => a.textContent.trim() === "Sign Up");
-if (signupLink) {
-  signupLink.onclick = (e) => { e.preventDefault(); window.tampilkanHalaman("signup-page"); };
-}
-
-  const kembaliBtn = document.querySelector("#login-page .kembali-btn");
-  if (kembaliBtn) {
-    kembaliBtn.addEventListener("click", function() {
-      document.querySelectorAll(".halaman, .halaman-konten").forEach(el => el.style.display = "none");
-      document.getElementById("beranda").style.display = "block";
-    });
-  }
-
-<!-- Login di-handle sepenuhnya di script.js -->
+  };
+  reader.readAsDataURL(file);
 });
 </script>
-<script>
-  
-</script>
-</html>
-<!-- Form Identitas (disembunyikan awalnya) -->
+
+<!-- Form Identitas Peserta (Desain Modern & Berwarna) -->
 <div class="main-container">
-<div
-  id="identity-form"
-  class="halaman-konten">
-  
-<div class="info-message" id="motivasi-peserta">
-        🎯 <strong>PESAN</strong><br/><span id="pesan-motivasi">Mengambil pesan...</span>
+  <div id="identity-form" class="halaman-konten">
+    <div class="identity-modern-wrapper">
+      <div class="identity-modern-card">
+
+        <!-- HEADER FORM -->
+        <div class="identity-header-box">
+          <div class="identity-badge-icon">
+            <span>⚡</span>
+          </div>
+          <h2 class="identity-main-title">Identitas Peserta Kuis</h2>
+          <p class="identity-subtitle">Pastikan data diri dan pilihan paket materi sudah sesuai sebelum memulai kuis.</p>
+        </div>
+
+        <!-- BANNER MOTIVASI DINAMIS -->
+        <div class="info-message motivasi-banner-card" id="motivasi-peserta">
+          <div class="motivasi-pill-tag">🎯 PESAN MOTIVASI HARI INI</div>
+          <div id="pesan-motivasi" class="motivasi-isi-teks">Mengambil pesan...</div>
+        </div>
+
+        <!-- BAGIAN 1: DATA IDENTITAS SISWA -->
+        <div class="form-sub-header">
+          <div class="sub-icon-pill grad-blue"><span>👤</span></div>
+          <div class="sub-text-wrap">
+            <h3 class="sub-header-title">Data Diri Peserta</h3>
+            <span class="sub-header-desc">Informasi akun siswa yang sedang aktif</span>
+          </div>
+        </div>
+
+        <div class="identity-fields-grid">
+          <!-- 1. Email (Terkunci / Readonly) -->
+          <div class="field-item">
+            <label for="email">Alamat Email Terdaftar</label>
+            <div class="field-input-wrap readonly-field">
+              <span class="field-ico">📧</span>
+              <input id="email" placeholder="Isi Email" type="email" readonly />
+            </div>
+          </div>
+
+          <!-- 2. Nama Siswa (Terkunci / Readonly) -->
+          <div class="field-item">
+            <label for="name">Nama Lengkap Siswa</label>
+            <div class="field-input-wrap readonly-field">
+              <span class="field-ico">📝</span>
+              <input id="name" placeholder="Nama" type="text" readonly />
+            </div>
+          </div>
+
+          <!-- 3. Asal Sekolah (Terkunci / Readonly) -->
+          <div class="field-item full-width">
+            <label for="sekolah">Asal Sekolah</label>
+            <div class="field-input-wrap readonly-field">
+              <span class="field-ico">🏫</span>
+              <input id="sekolah" placeholder="Asal Sekolah" type="text" readonly />
+            </div>
+          </div>
+        </div>
+
+        <!-- BAGIAN 2: PILIHAN PAKET MATERI SOAL -->
+        <div class="form-sub-header" style="margin-top: 28px;">
+          <div class="sub-icon-pill grad-purple"><span>🎯</span></div>
+          <div class="sub-text-wrap">
+            <h3 class="sub-header-title">Pilihan Paket & Materi</h3>
+            <span class="sub-header-desc">Tentukan kelas, mata pelajaran, dan bab yang ingin dikerjakan</span>
+          </div>
+        </div>
+
+        <div class="identity-fields-grid">
+          <!-- Kelas / Paket -->
+          <div class="field-item">
+            <label for="kelas">Paket Belajar / Kelas</label>
+            <div class="field-input-wrap select-wrap">
+              <span class="field-ico">🎓</span>
+              <select id="kelas">
+                <option value="">Pilih Kelas</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Mata Pelajaran -->
+          <div class="field-item">
+            <label for="mapel">Mata Pelajaran</label>
+            <div class="field-input-wrap select-wrap">
+              <span class="field-ico">📚</span>
+              <select id="mapel">
+                <option value="">Pilih Mata Pelajaran</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Bab Materi -->
+          <div class="field-item">
+            <label for="bab">Bab / Topik Materi</label>
+            <div class="field-input-wrap select-wrap">
+              <span class="field-ico">📖</span>
+              <select id="bab">
+                <option value="">Memuat daftar bab...</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Nomor Paket -->
+          <div class="field-item">
+            <label for="paket">Nomor Paket Soal</label>
+            <div class="field-input-wrap select-wrap">
+              <span class="field-ico">📦</span>
+              <select id="paket">
+                <option value="">Pilih Paket</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Jumlah Soal (Readonly) -->
+          <div class="field-item">
+            <label for="jumlahSoal">Estimasi Jumlah Soal</label>
+            <div class="field-input-wrap readonly-badge-box">
+              <span class="field-ico">🔢</span>
+              <input id="jumlahSoal" min="1" placeholder="Jumlah Soal" readonly="" type="text" />
+            </div>
+          </div>
+
+          <!-- Durasi Waktu (Readonly) -->
+          <div class="field-item">
+            <label for="durasi">Alokasi Waktu Kuis</label>
+            <div class="field-input-wrap readonly-badge-box">
+              <span class="field-ico">⏱️</span>
+              <input id="durasi" min="1" placeholder="Durasi (menit)" readonly="" type="text" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Hidden Password & Pesan Validasi -->
+        <input id="password" type="password" style="display:none;">
+        <span id="password-message" class="password-validation-msg"></span>
+
+        <!-- TOMBOL AKSI SEJAJAR RATA TENGAH -->
+        <div class="button-container identity-btn-group">
+          <button type="button" id="exit-btn" class="main-button btn-kembali kembali-btn">
+            ⬅ Kembali
+          </button>
+          <button type="button" id="start-btn" class="main-button btn-mulai">
+            ⚡ Mulai Kuis
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </div>
 </div>
-<h2>Identitas Peserta</h2>
-<input id="email" placeholder="Isi Email" type="email"/><br/>
-<input id="name" placeholder="Nama" type="text"/><br/>
-<input id="sekolah" placeholder="Asal Sekolah" type="text"/><br/>
-<h2>Paket Soal</h2>
-<select id="kelas">
-<option value="">Pilih Kelas</option>
-</select>
-<select id="mapel"><option value="">Pilih Mata Pelajaran</option></select><br/>
-<select id="bab"><option value="">Memuat daftar bab...</option></select><br/>
-<select id="paket"><option value="">Pilih Paket</option></select><br/>
-<input id="jumlahSoal" min="1" placeholder="Jumlah Soal" readonly="" type="text"/><br/>
-<input id="durasi" min="1" placeholder="Durasi (menit)" readonly="" type="text"/><br/>
-
-<input id="password" type="password" style="display:none;">
-<span id="password-message" style="color: red; font-weight: bold;"></span><br/>
-<div class="button-container">
-
-  <button type="button" id="exit-btn" class="main-button">
-    Kembali
-  </button>
-
-  <button type="button" id="start-btn" class="main-button">
-    Mulai
-  </button>
-
-</div>
-</div>
-</div>
-
-<script>
-</script>
-<script>
-</script>
 
 <!-- Halaman Kuis -->
 <div id="quiz-box" style="display:none;">
-
-<!-- 🟢 TOMBOL IKON PANAH DAN TIMER MELAYANG DI TENGAH ATAS -->
-<div id="floating-quiz-nav">
-  <button id="float-prev-btn" type="button" onclick="window.prevSoal(event)" aria-label="Soal Sebelumnya">
-    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-      <polyline points="15 18 9 12 15 6"></polyline>
-    </svg>
-  </button>
-
-  <!-- ⏱️ TIMER PINDAH KE SINI (DI TENGAH) -->
-  <div id="timer">00:00</div>
-
-  <button id="float-next-btn" type="button" onclick="window.nextSoal(event)" aria-label="Soal Berikutnya">
-    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-      <polyline points="9 18 15 12 9 6"></polyline>
-    </svg>
-  </button>
-</div>
+  <div id="floating-quiz-nav">
+    <button id="float-prev-btn" type="button" onclick="window.prevSoal(event)" aria-label="Soal Sebelumnya">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="15 18 9 12 15 6"></polyline>
+      </svg>
+    </button>
+    <div id="timer">00:00</div>
+    <button id="float-next-btn" type="button" onclick="window.nextSoal(event)" aria-label="Soal Berikutnya">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="9 18 15 12 9 6"></polyline>
+      </svg>
+    </button>
+  </div>
 
   <div class="top-bar">
-  
-<!-- Status Box (Hanya tersisa score karena timer sudah pindah ke atas) -->
-<div class="status-box">
-<div id="score">Skor: 0</div>
-</div>
-</div>
-<div class="top-bar">
-  
-<!-- Kotak Info Peserta - Di bawah status -->
-<div class="info-box" id="participant-info" style="display: none;">
-<div><strong>Nama</strong><br/><span id="label-nama-siswa"></span></div>
-<div><strong>Sekolah</strong><br/><span id="label-asal-sekolah"></span></div>
-<div><strong>Kelas</strong><br/><span id="label-kelas"></span></div>
-<div><strong>Bab</strong><br/><span id="label-bab-materi"></span></div>
-<div><strong>Paket </strong><span id="label-nama-paket"></span></div>
-</div>
-</div>
-<div class="quiz-content">
-<div id="question"></div>
-<div id="options"></div>
-<div id="feedback"></div>
-</div>
-<div id="navigation"></div>
+    <div class="status-box"><div id="score">Skor: 0</div></div>
+  </div>
+  <div class="top-bar">
+    <div class="info-box" id="participant-info" style="display: none;">
+      <div><strong>Nama</strong><br/><span id="label-nama-siswa"></span></div>
+      <div><strong>Sekolah</strong><br/><span id="label-asal-sekolah"></span></div>
+      <div><strong>Kelas</strong><br/><span id="label-kelas"></span></div>
+      <div><strong>Bab</strong><br/><span id="label-bab-materi"></span></div>
+      <div><strong>Paket </strong><span id="label-nama-paket"></span></div>
+    </div>
+  </div>
+  <div class="quiz-content">
+    <div id="question"></div>
+    <div id="options"></div>
+    <div id="feedback"></div>
+  </div>
+  <div id="navigation"></div>
 </div>
 
-<!-- Script: Muat dropdown paket berdasarkan bab -->
 <script>
-    document.addEventListener("DOMContentLoaded", function () {
-      document.getElementById("identity-form").style.display = "none";
-      document.getElementById("bab").addEventListener("change", function () {
-        const babDipilih = this.value;
-        updatePaketDropdown(babDipilih);
-      });
-    });
+document.addEventListener("DOMContentLoaded", function () {
+  document.getElementById("identity-form").style.display = "none";
+  document.getElementById("bab").addEventListener("change", function () {
+    const babDipilih = this.value;
+    updatePaketDropdown(babDipilih);
+  });
+});
 
-    function updatePaketDropdown(bab) {
-      const url = 'https://opensheet.elk.sh/1-XMEFrfkLfxd9AWi-EfLuGo8dnjO_kzYUCJ2gy9C-zs/Sheet1';
-      fetch(url)
-        .then(response => response.json())
-        .then(data => {
-          const paketSelect = document.getElementById("paket");
-          paketSelect.innerHTML = '<option value="">Pilih Paket</option>';
-          const filtered = data.filter(row => row["Nama Sheet"] === bab);
-          if (filtered.length > 0) {
-            const paketList = filtered[0]["Paket Ke"].split(',').map(s => s.trim());
-            for (const paket of paketList) {
-              const option = document.createElement("option");
-              option.value = paket;
-              option.textContent = paket;
-              paketSelect.appendChild(option);
-            }
-          } else {
-            const option = document.createElement("option");
-            option.textContent = "Tidak ada paket tersedia";
-            paketSelect.appendChild(option);
-          }
-        })
-        .catch(err => {
-          console.error("Gagal memuat paket:", err);
-        });
-    }
-  </script>
-<script>
-</script>
-<script>
-</script>
-
-<!-- Tempatkan script di sini -->
-<script>
-  async function ambilPesanMotivasi(email) {
-    const url = `https://script.google.com/macros/s/AKfycbwwRlCvAHQSsNG1tvqiE2SdJ0tKiJ-Z27hKQyALBEXvR65FLEytzE90C4qTM2RpwAFq5A/exec?email=${encodeURIComponent(email)}`;
-
-    try {
-      const response = await fetch(url);
-      const data = await response.json();
-      if (data.pesan) {
-        document.getElementById('pesan-motivasi').innerText = data.pesan;
+function updatePaketDropdown(bab) {
+  const url = 'https://opensheet.elk.sh/1-XMEFrfkLfxd9AWi-EfLuGo8dnjO_kzYUCJ2gy9C-zs/Sheet1';
+  fetch(url)
+    .then(response => response.json())
+    .then(data => {
+      const paketSelect = document.getElementById("paket");
+      paketSelect.innerHTML = '<option value="">Pilih Paket</option>';
+      const filtered = data.filter(row => row["Nama Sheet"] === bab);
+      if (filtered.length > 0) {
+        const paketList = filtered[0]["Paket Ke"].split(',').map(s => s.trim());
+        for (const paket of paketList) {
+          const option = document.createElement("option");
+          option.value = paket;
+          option.textContent = paket;
+          paketSelect.appendChild(option);
+        }
       } else {
-        document.getElementById('pesan-motivasi').innerText = "Semangat ya!";
+        const option = document.createElement("option");
+        option.textContent = "Tidak ada paket tersedia";
+        paketSelect.appendChild(option);
       }
-    } catch (error) {
-      console.error("Gagal mengambil pesan motivasi:", error);
-      document.getElementById('pesan-motivasi').innerText = "Tetap semangat!";
-    }
-  }
-
-  document.getElementById('email').addEventListener('blur', function() {
-    const email = this.value.trim();
-    if (email) ambilPesanMotivasi(email);
-  });
-</script>
-<div class="leaderboard-container" id="leaderboard" style="display: none;">
-<h2>🏆 Leaderboard</h2>
-<p id="filter-info"></p>
-<table id="leaderboard-table">
-<thead>
-<tr>
-<th>Peringkat</th>
-<th>Nama</th>
-<th>Sekolah</th>
-<th>Nilai</th>
-<th>Waktu Selesai</th>
-</tr>
-</thead>
-<tbody></tbody>
-</table>
-<button onclick="window.location.reload()">🔁 Kembali</button>
-</div>
-<script>
-document.querySelectorAll('.dropdown').forEach(dropdown => {
-  dropdown.addEventListener('click', function(event) {
-    event.stopPropagation(); // agar klik di dropdown tidak menutupnya langsung
-    this.classList.toggle('open');
-  });
-});
-
-document.addEventListener('click', function() {
-  document.querySelectorAll('.dropdown.open').forEach(dropdown => {
-    dropdown.classList.remove('open');
-  });
-});
-</script>
-<script>
-document.addEventListener("DOMContentLoaded", () => {
-  // Tutup semua menu dropdown saat klik di luar area
-  document.addEventListener("click", () => {
-    document.querySelectorAll(".dropdown").forEach(drop => drop.classList.remove("open"));
-  });
-
-  // Toggle menu saat diklik
-  document.querySelectorAll(".dropdown > a").forEach(anchor => {
-    anchor.addEventListener("click", function (e) {
-      e.preventDefault();
-      e.stopPropagation(); // cegah klik luar menutup langsung
-
-      // Tutup semua dropdown lainnya
-      document.querySelectorAll(".dropdown").forEach(drop => {
-        if (drop !== this.parentElement) drop.classList.remove("open");
-      });
-
-      // Toggle dropdown yang diklik
-      this.parentElement.classList.toggle("open");
+    })
+    .catch(err => {
+      console.error("Gagal memuat paket:", err);
     });
-  });
-});
+}
 </script>
-<!-- Halaman Sign Up -->
 
-<div class="halaman-konten" id="signup-page">
-  <form class="styled-login-form" id="signup-form">
-    <h2>Sign Up</h2>
-    <input id="signup-email" placeholder="Email" required type="email" /><div id="email-info" class="info"></div>
-    <input id="signup-nama" placeholder="Nama" required type="text" /><br/>
-    <input id="signup-sekolah" placeholder="Asal Sekolah" required type="text" /><br/>
-    
+<script>
+// 1. DAFTAR 30 PESAN MOTIVASI (SUDAH DIPERBAIKI)
+const DAFTAR_PESAN_MOTIVASI = [
+  "Fokus pada proses, hasil terbaik akan mengikuti! 🚀",
+  "Setiap soal yang kamu kerjakan membawamu selangkah lebih dekat ke impianmu! ⭐",
+  "Kerjakan dengan tenang, teliti, dan percaya pada kemampuan dirimu! 🎯",
+  "Belajar hari ini adalah investasi masa depan yang tidak ternilai harganya! 📚",
+  "Disiplin dan latihan rutin adalah kunci utama meraih nilai impian! 🏆",
+  "Tantang dirimu hari ini untuk lebih pintar dan hebat dari hari kemarin! ⚡",
+  "Keraguan membunuh lebih banyak mimpi daripada kegagalan. Kamu pasti bisa! 🔥",
+  "Langkah kecil setiap hari akan menghasilkan lompatan prestasi besar! 🌟",
+  "Kegagalan terbesar adalah tidak pernah mencoba. Semangat pantang menyerah! 💪",
+  "Jangan takut salah, dari evaluasilah pemahaman terbaikmu dimulai! 🧠", // 👈 Sudah ditambahkan koma di sini
+  "Kesuksesan berawal dari keputusan untuk mencoba dan terus belajar! 🎓",
+  "Kerja kerasmu saat ini akan menjadi kebanggaan besarmu di masa depan! ✨",
+  "Bukan tentang seberapa cepat selesai, tapi seberapa dalam kamu memahami materi! 💡",
+  "Jadikan setiap latihan sebagai batu loncatan menuju prestasi tertinggi! 📈",
+  "Percaya pada usahamu, kerja keras dan doa tidak akan pernah mengkhianati hasil! 🤲",
+  "Konsistensi adalah jembatan emas antara impian dan pencapaian nyata! 🌉",
+  "Jangan bandingkan dirimu dengan orang lain, jadilah versi terbaik dirimu sendiri! 🥇",
+  "Tetap fokus dan berikan konsentrasi penuh di setiap butir soal! 🔍",
+  "Lelah saat belajar hanya sementara, namun ilmunya akan bermanfaat selamanya! 📖",
+  "Keberhasilan adalah kumpulan dari usaha-usaha kecil yang diulang setiap hari! ⏳",
+  "Tunjukkan pada dirimu sendiri potensi luar biasa yang selama ini kamu miliki! 🏹",
+  "Selalu ada peluang meraih nilai 100 bagi mereka yang pantang menyerah! 💯",
+  "Belajar dengan hati gembira membuat materi yang sulit menjadi jauh lebih mudah! 😊",
+  "Setiap soal sulit adalah sarana terbaik untuk mengasah ketajaman berpikirmu! 💎",
+  "Kemenangan sejati adalah saat kamu berhasil menaklukkan rasa malasmu! 🦁",
+  "Waktu terbaik untuk meraih prestasi adalah sekarang. Ayo buktikan kemampuanmu! ⚡",
+  "Pikiran positif akan menghasilkan ketenangan saat menghadapi soal-soal rumit! 🌈",
+  "Persiapan yang matang hari ini adalah kunci ketenanganmu saat ujian nanti! 🛡️",
+  "Jadilah pemenang bukan karena tidak pernah gagal, tapi karena tidak pernah berhenti! 🏁",
+  "Kamu jauh lebih kuat, lebih hebat, dan lebih pintar dari yang kamu bayangkan! 👑"
+];
 
+// 2. FUNGSI AMBIL PESAN RANDOM
+function ambilPesanRandom() {
+  const indexAcak = Math.floor(Math.random() * DAFTAR_PESAN_MOTIVASI.length);
+  return DAFTAR_PESAN_MOTIVASI[indexAcak];
+}
 
-    <input id="signup-password" placeholder="Password" required type="password" /><br/>
-    <input id="signup-konfirmasi" placeholder="Konfirmasi Password" required type="password" />
-    <div id="password-info" class="info"></div>
+// 3. FUNGSI TAMPILKAN MOTIVASI LANGSUNG
+function tampilkanMotivasiOtomatis() {
+  const elPesan = document.getElementById('pesan-motivasi');
+  if (elPesan) {
+    elPesan.innerText = ambilPesanRandom();
+  }
+}
 
-    <label><input type="checkbox" id="toggle-password"> Tampilkan Password</label><br/><br/>
-    <label>Whatsapp untuk kirim hasil kuis. Format : 6281234567890</label><br/><br/>
-    <input id="signup-wa-ayah" placeholder="WA Guru" type="text" /><div id="wa-ayah-info" class="info"></div>
-    <input id="signup-wa-ibu" placeholder="WA Ayah/Ibu" type="text" /><div id="wa-ibu-info" class="info"></div>
-    <input id="signup-wa-anak" placeholder="WA Siswa" type="text" /><div id="wa-anak-info" class="info"></div><br/>
+// 4. JALANKAN LANGSUNG SEJAK AWAL (TANPA MENUNGGU KLIK EMAIL)
+document.addEventListener("DOMContentLoaded", function () {
+  // Langsung acak pesan begitu halaman selesai dibuka
+  tampilkanMotivasiOtomatis();
 
-    <label><input type="checkbox" id="setuju-syarat"> Saya menyetujui syarat & ketentuan</label><br/>
-    <button id="signup-btn" class="main-button" type="submit">OK</button>
-    <div id="signup-error" style="color: red; margin-top: 10px;"></div>
-    <button class="main-button" id="signup-kembali" type="button">Kembali</button>
-  </form>
+  // Juga acak ulang setiap kali kolom email diisi / diubah
+  const emailInput = document.getElementById('email');
+  if (emailInput) {
+    emailInput.addEventListener('blur', function() {
+      tampilkanMotivasiOtomatis();
+    });
+    emailInput.addEventListener('input', function() {
+      if (this.value.trim() !== "") {
+        tampilkanMotivasiOtomatis();
+      }
+    });
+  }
+});
+
+// Jalankan seketika saat file script dimuat
+tampilkanMotivasiOtomatis();
+</script>
+
+<!-- Leaderboard -->
+<div class="leaderboard-container" id="leaderboard" style="display: none;">
+  <h2>🏆 Leaderboard</h2>
+  <p id="filter-info"></p>
+  <table id="leaderboard-table">
+    <thead>
+      <tr><th>Peringkat</th><th>Nama</th><th>Sekolah</th><th>Nilai</th><th>Waktu Selesai</th></tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+  <button onclick="window.location.reload()">🔁 Kembali</button>
 </div>
 
-<style>
-  .info {
-    font-size: 0.9em;
-    color: red;
-    margin: 3px 0 8px;
-  }
-  .info.success {
-    color: green;
-  }
-  
-</style>
+<!-- ==========================================
+     HALAMAN SIGN UP (SESUAI GAMBAR 2)
+     ========================================== -->
+<div class="halaman-konten" id="signup-page">
+  <div class="auth-wrapper">
+    <form class="auth-card" id="signup-form">
 
+      <!-- Icon Kotak Atas -->
+      <div class="auth-icon-box box-signup">
+        <span class="auth-icon">📝</span>
+      </div>
+
+      <h2 class="auth-title">Pendaftaran Akun</h2>
+      <p class="auth-desc">Daftarkan akun Bimbel Antiremed untuk akses materi dan ribuan bank soal.</p>
+
+      <!-- Alamat Email -->
+      <div class="auth-group">
+        <label for="signup-email">Alamat Email Siswa</label>
+        <div class="auth-input-box">
+          <span class="input-icon">✉️</span>
+          <input id="signup-email" placeholder="nama@email.com" required type="email" />
+        </div>
+        <div id="email-info" class="info-validasi"></div>
+      </div>
+
+      <!-- Nama Lengkap -->
+      <div class="auth-group">
+        <label for="signup-nama">Nama Lengkap</label>
+        <div class="auth-input-box">
+          <span class="input-icon">👤</span>
+          <input id="signup-nama" placeholder="Masukkan nama lengkap Anda..." required type="text" />
+        </div>
+      </div>
+
+      <!-- Asal Sekolah -->
+      <div class="auth-group">
+        <label for="signup-sekolah">Asal Sekolah</label>
+        <div class="auth-input-box">
+          <span class="input-icon">🏫</span>
+          <input id="signup-sekolah" placeholder="Contoh: SD/SMP/SMA Negeri 1" required type="text" />
+        </div>
+      </div>
+
+      <!-- Buat Password -->
+      <div class="auth-group">
+        <label for="signup-password">Buat Password</label>
+        <div class="auth-input-box">
+          <span class="input-icon">🔑</span>
+          <input id="signup-password" placeholder="Minimal 6 karakter..." required type="password" />
+        </div>
+      </div>
+
+      <!-- Konfirmasi Password -->
+      <div class="auth-group">
+        <label for="signup-konfirmasi">Konfirmasi Password</label>
+        <div class="auth-input-box">
+          <span class="input-icon">🔒</span>
+          <input id="signup-konfirmasi" placeholder="Ulangi password di atas..." required type="password" />
+        </div>
+        <div id="password-info" class="info-validasi"></div>
+      </div>
+
+      <!-- Checkbox Tampilkan Password -->
+      <div class="auth-checkbox-wrap">
+        <label class="simple-checkbox">
+          <input type="checkbox" id="toggle-password">
+          <span>👁️ Tampilkan Password</span>
+        </label>
+      </div>
+
+      <!-- KOTAK HIJAU: NOTIFIKASI HASIL KE WHATSAPP -->
+      <div class="wa-notification-box">
+        <div class="wa-box-header">
+          <span class="wa-title">📲 Notifikasi Hasil Kuis ke WhatsApp</span>
+          <p class="wa-subtitle">Hasil pengerjaan kuis akan langsung terkirim otomatis ke nomor berikut: (Format: 6281234567890)</p>
+        </div>
+
+        <div class="auth-group">
+          <label for="signup-wa-ayah">Nomor WhatsApp Guru</label>
+          <div class="auth-input-box bg-white">
+            <span class="input-icon">👨‍🏫</span>
+            <input id="signup-wa-ayah" placeholder="628xxxxxxxxx" type="text" />
+          </div>
+          <div id="wa-ayah-info" class="info-validasi"></div>
+        </div>
+
+        <div class="auth-group">
+          <label for="signup-wa-ibu">Nomor WhatsApp Orang Tua (Ayah / Ibu)</label>
+          <div class="auth-input-box bg-white">
+            <span class="input-icon">👨‍👩‍👧</span>
+            <input id="signup-wa-ibu" placeholder="628xxxxxxxxx" type="text" />
+          </div>
+          <div id="wa-ibu-info" class="info-validasi"></div>
+        </div>
+
+        <div class="auth-group">
+          <label for="signup-wa-anak">Nomor WhatsApp Siswa</label>
+          <div class="auth-input-box bg-white">
+            <span class="input-icon">📱</span>
+            <input id="signup-wa-anak" placeholder="628xxxxxxxxx" type="text" />
+          </div>
+          <div id="wa-anak-info" class="info-validasi"></div>
+        </div>
+      </div>
+
+      <!-- Checkbox Syarat & Ketentuan -->
+      <div class="auth-checkbox-wrap" style="margin-top: 14px;">
+        <label class="simple-checkbox">
+          <input type="checkbox" id="setuju-syarat">
+          <span>Saya menyetujui syarat & ketentuan Bimbel Antiremed</span>
+        </label>
+      </div>
+
+      <!-- Pesan Error -->
+      <div id="signup-error" style="color: #dc2626; font-size: 13px; font-weight: bold; text-align: center; margin: 8px 0;"></div>
+
+      <!-- Tombol Aksi -->
+      <div class="auth-btn-group">
+        <button class="auth-btn btn-kembali kembali-btn" id="signup-kembali" type="button">
+          ⬅ Batal
+        </button>
+        <button class="auth-btn btn-submit" id="signup-btn" type="submit">
+          ✅ Daftar Akun
+        </button>
+      </div>
+
+      <!-- Tautan Bawah -->
+      <div class="auth-footer-link">
+        Sudah memiliki akun? <a href="#" onclick="window.tampilkanHalaman('login-page'); return false;">Login di sini</a>
+      </div>
+
+    </form>
+  </div>
+</div>
 <script>
 document.addEventListener("DOMContentLoaded", function () {
   const errorEl = document.getElementById("signup-error");
@@ -3485,14 +2125,7 @@ document.addEventListener("DOMContentLoaded", function () {
   const emailInfo = document.getElementById("email-info");
   const passwordInfo = document.getElementById("password-info");
   const waInputs = ["wa-ayah", "wa-ibu", "wa-anak"];
-  // 👉 Tambahkan kode ini di sini (SETELAH elemen signup-kurikulum & signup-kelas tersedia)
-  
- 
- 
-  //@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 
-
-  // 🔄 Fungsi normalisasi nomor WA
   function normalisasiWA(nomor) {
     nomor = nomor.trim().replace(/[^0-9+]/g, "");
     if (nomor.startsWith("+62")) return nomor.replace("+62", "62");
@@ -3502,71 +2135,36 @@ document.addEventListener("DOMContentLoaded", function () {
 
   const validasiWA = (nomor) => /^62\d{9,13}$/.test(normalisasiWA(nomor));
 
-  // Tampilkan password
   document.getElementById("toggle-password").addEventListener("change", function () {
     const type = this.checked ? "text" : "password";
     passwordInput.type = type;
     confirmInput.type = type;
   });
 
-  // Validasi Email real-time
-emailInput.addEventListener("input", function () {
+  emailInput.addEventListener("input", function () {
+    const email = this.value.trim().toLowerCase();
+    emailInfo.textContent = "";
+    emailInfo.classList.remove("success");
+    if (!email) return;
 
-  const email =
-    this.value
-      .trim()
-      .toLowerCase();
-
-  emailInfo.textContent = "";
-  emailInfo.classList.remove("success");
-
-  if (!email) return;
-
-  // FORMAT EMAIL
-  const regexEmail =
-    /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-  if (!regexEmail.test(email)) {
-
-    emailInfo.textContent =
-      "❌ Format email tidak valid";
-
-    return;
-
-  }
-
-  fetch(
-    "https://script.google.com/macros/s/AKfycbyBrHhQMWWz9XJKGAsPNVPfCQeVpUdLwCoKPhjOPorJCAJDa6impwP2YIxU8ugD25F7/exec" +
-    encodeURIComponent(email)
-  )
-
-  .then(res => res.json())
-
-  .then(data => {
-
-    if (data.status === "exists") {
-
-      emailInfo.textContent =
-        "❌ Email sudah terdaftar";
-
-    } else {
-
-      emailInfo.textContent =
-        "✅ Email dapat digunakan";
-
-      emailInfo.classList.add(
-        "success"
-      );
-
+    const regexEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!regexEmail.test(email)) {
+      emailInfo.textContent = "❌ Format email tidak valid";
+      return;
     }
 
-  })
+    fetch("https://script.google.com/macros/s/AKfycbyBrHhQMWWz9XJKGAsPNVPfCQeVpUdLwCoKPhjOPorJCAJDa6impwP2YIxU8ugD25F7/exec" + encodeURIComponent(email))
+      .then(res => res.json())
+      .then(data => {
+        if (data.status === "exists") {
+          emailInfo.textContent = "❌ Email sudah terdaftar";
+        } else {
+          emailInfo.textContent = "✅ Email dapat digunakan";
+          emailInfo.classList.add("success");
+        }
+      });
+  });
 
-
-
-});
-
-  // Validasi Password cocok
   confirmInput.addEventListener("input", function () {
     if (passwordInput.value.trim() !== confirmInput.value.trim()) {
       passwordInfo.textContent = "❌ Password tidak cocok";
@@ -3577,7 +2175,6 @@ emailInput.addEventListener("input", function () {
     }
   });
 
-  // Validasi nomor WA real-time
   waInputs.forEach(id => {
     const input = document.getElementById("signup-" + id);
     const info = document.getElementById(id + "-info");
@@ -3596,13 +2193,10 @@ emailInput.addEventListener("input", function () {
     });
   });
 
-  // Tombol kembali
   document.getElementById("signup-kembali").addEventListener("click", function () {
-    document.querySelectorAll(".halaman, .halaman-konten").forEach(el => el.style.display = "none");
-    document.getElementById("beranda").style.display = "block";
+    window.tampilkanHalaman("beranda");
   });
 
-  // Submit Sign Up
   document.getElementById("signup-form").addEventListener("submit", function (e) {
     e.preventDefault();
     errorEl.textContent = "";
@@ -3610,19 +2204,13 @@ emailInput.addEventListener("input", function () {
     const email = emailInput.value.trim();
     const nama = document.getElementById("signup-nama").value.trim();
     const sekolah = document.getElementById("signup-sekolah").value.trim();
-    
     const password = passwordInput.value.trim();
     const konfirmasi = confirmInput.value.trim();
-    const waAyahRaw = document.getElementById("signup-wa-ayah").value.trim();
-    const waIbuRaw = document.getElementById("signup-wa-ibu").value.trim();
-    const waAnakRaw = document.getElementById("signup-wa-anak").value.trim();
+    const waAyah = normalisasiWA(document.getElementById("signup-wa-ayah").value.trim());
+    const waIbu = normalisasiWA(document.getElementById("signup-wa-ibu").value.trim());
+    const waAnak = normalisasiWA(document.getElementById("signup-wa-anak").value.trim());
     const setuju = document.getElementById("setuju-syarat").checked;
 
-    const waAyah = normalisasiWA(waAyahRaw);
-    const waIbu = normalisasiWA(waIbuRaw);
-    const waAnak = normalisasiWA(waAnakRaw);
-
-    // Validasi akhir
     if (password !== konfirmasi) {
       errorEl.textContent = "❌ Password dan konfirmasi tidak cocok!";
       return;
@@ -3640,13 +2228,11 @@ emailInput.addEventListener("input", function () {
       return;
     }
 
-    // Kirim data
     const formData = new FormData();
     formData.append("email", email);
     formData.append("nama", nama);
     formData.append("sekolah", sekolah);
     formData.append("password", password);
-    
     formData.append("pesan", "");
     formData.append("waAyah", waAyah);
     formData.append("waIbu", waIbu);
@@ -3661,16 +2247,8 @@ emailInput.addEventListener("input", function () {
       if (result.status === "success") {
         alert("✅ Pendaftaran berhasil!");
         document.getElementById("signup-form").reset();
-        emailInfo.textContent = "";
-        passwordInfo.textContent = "";
-        waInputs.forEach(id => document.getElementById(id + "-info").textContent = "");
-        document.getElementById("signup-page").style.display = "none";
-        document.getElementById("beranda").style.display = "block";
-         setTimeout(() => {
-        window.location.reload();
-      }, 1000);
- 
-      
+        window.tampilkanHalaman("beranda");
+        setTimeout(() => { window.location.reload(); }, 1000);
       } else {
         errorEl.textContent = "❌ Gagal daftar: " + (result.message || "Terjadi kesalahan.");
       }
@@ -3680,14 +2258,7 @@ emailInput.addEventListener("input", function () {
     });
   });
 });
-
 </script>
 
-</script>
-
-</script>
-
-<script>
-</script>
-<script>
-</script>
+</body>
+</html>
