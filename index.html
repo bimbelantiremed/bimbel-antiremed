@@ -1799,7 +1799,17 @@ document.getElementById("btn-kirim-konfirmasi").addEventListener("click", functi
               </select>
             </div>
           </div>
-
+          <div class="field-item">
+            <label for="bentukSoal">Bentuk Soal</label>
+            <div class="field-input-wrap select-wrap">
+              <span class="field-ico">📝</span>
+              <select id="bentukSoal">
+                <option value="LATIHAN">LATIHAN</option>
+                <option value="UJIAN">UJIAN</option>
+              </select>
+            </div>
+          </div>
+          
           <!-- Nomor Paket -->
           <div class="field-item">
             <label for="paket">Nomor Paket Soal</label>
@@ -2004,7 +2014,13 @@ tampilkanMotivasiOtomatis();
     </thead>
     <tbody></tbody>
   </table>
-  <button onclick="window.location.reload()">🔁 Kembali</button>
+
+  <!-- 🟢 TOMBOL KEMBALI DIPERCANTIK (KE BERANDA) -->
+  <div style="margin-top: 30px; text-align: center;">
+    <button type="button" id="btn-kembali-leaderboard" class="btn-kembali-leaderboard" onclick="window.tampilkanHalaman('beranda')">
+      🏠 Kembali ke Beranda
+    </button>
+  </div>
 </div>
 
 <!-- ==========================================
