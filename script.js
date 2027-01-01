@@ -649,6 +649,7 @@ function declareVariables() {
   kelasInput = document.getElementById("kelas");
   mapelInput = document.getElementById("mapel");
   babInput = document.getElementById("bab");
+  bentukSoalInput = document.getElementById("bentukSoal"); // 👈 Tambahkan titik koma (;) di ujung
   paketInput = document.getElementById("paket");
   jumlahSoalInput = document.getElementById("jumlahSoal");
   durasiInput = document.getElementById("durasi");
@@ -1134,6 +1135,8 @@ function saveQuizState() {
 
       bab: babInput.value || "",
 
+      bentukSoal: bentukSoalInput ? bentukSoalInput.value : "LATIHAN", 
+
       paket: paketInput.value || "",
 
       jumlahSoal:
@@ -1163,16 +1166,21 @@ function saveQuizState() {
 //MASUK KE HALAMAN KUIZ
 function startQuiz() {
   fetchQuestions().then(() => {
-  startTime = new Date(); // waktu mulai dicatat di sini  
-  // Tampilkan label info peserta
+    startTime = new Date(); // waktu mulai dicatat di sini  
 
-document.getElementById("label-nama-siswa").textContent = (toProperCase(nameInput.value) || '').substring(0, 15);
-document.getElementById("label-asal-sekolah").textContent = (sekolahInput.value || '').substring(0, 15);
-document.getElementById("label-kelas").textContent = (kelasInput.value || '').substring(0, 15);
-document.getElementById("label-nama-paket").textContent = (paketInput.value || '').substring(0, 15);
-document.getElementById("label-bab-materi").textContent = (babInput.value || '').substring(0, 15);
+    // 🟢 Ambil mode LATIHAN atau UJIAN
+    const bentukEl = document.getElementById("bentukSoal");
+    window.bentukSoalMode = bentukEl ? bentukEl.value.trim().toUpperCase() : "LATIHAN";
+    window.ujianSudahSelesai = false; // Reset status ujian
 
-  identityForm.style.display = "none";
+    // Tampilkan label info peserta
+    document.getElementById("label-nama-siswa").textContent = (toProperCase(nameInput.value) || '').substring(0, 15);
+    document.getElementById("label-asal-sekolah").textContent = (sekolahInput.value || '').substring(0, 15);
+    document.getElementById("label-kelas").textContent = (kelasInput.value || '').substring(0, 15);
+    document.getElementById("label-nama-paket").textContent = (paketInput.value || '').substring(0, 15);
+    document.getElementById("label-bab-materi").textContent = (babInput.value || '').substring(0, 15);
+
+    identityForm.style.display = "none";
     quizBox.style.display = "flex";
     userAnswers = Array(questions.length).fill(null);
     createNavigation();
@@ -1180,7 +1188,6 @@ document.getElementById("label-bab-materi").textContent = (babInput.value || '')
     startTimer(parseInt(durasiInput.value));
   });
 }
-
 function fetchQuestions() {
   const bab = babInput.value.trim();
   const mapel = mapelInput.value.trim();
@@ -1375,28 +1382,23 @@ function loadQuestion(index) {
   const btnPrev = document.getElementById("float-prev-btn");
   const btnNext = document.getElementById("float-next-btn");
   if (btnPrev && btnNext) {
-    btnPrev.disabled = (current <= 0); // Nomor 1 panah kiri mati
-    btnNext.disabled = (current >= questions.length - 1); // Nomor terakhir panah kanan mati
+    btnPrev.disabled = (current <= 0);
+    btnNext.disabled = (current >= questions.length - 1);
   }
-
-  // Reset tombol navigasi kotak...
 
   // Reset semua tombol navigasi
   document.querySelectorAll("#navigation button").forEach(btn => {
     btn.classList.remove("active");
   });
 
-
-// Tandai tombol soal yang sedang dibuka
-const navBtn = document.getElementById(`nav-btn-${index}`);
-if (navBtn) {
-  navBtn.classList.add("active");
-
-  // Jika BELUM dijawab, pastikan tetap hijau (bukan biru)
-  if (userAnswers[index] === null) {
-    navBtn.classList.remove("answered");
+  // Tandai tombol soal yang sedang dibuka
+  const navBtn = document.getElementById(`nav-btn-${index}`);
+  if (navBtn) {
+    navBtn.classList.add("active");
+    if (userAnswers[index] === null) {
+      navBtn.classList.remove("answered", "ujian-answered", "correct-answer", "wrong-answer");
+    }
   }
-}
 
   const q = questions[current];
   const currentAnswer = userAnswers[current];
@@ -1418,23 +1420,32 @@ if (navBtn) {
     `;
     optionsEl.appendChild(label);
   });
+
   // Efek sentuh (HP)
-document.querySelectorAll("#options label").forEach(label => {
-
-  label.addEventListener("pointerdown", () => {
-
-    document.querySelectorAll("#options label")
-      .forEach(l => l.classList.remove("hover-touch"));
-
-    label.classList.add("hover-touch");
-
+  document.querySelectorAll("#options label").forEach(label => {
+    label.addEventListener("pointerdown", () => {
+      document.querySelectorAll("#options label").forEach(l => l.classList.remove("hover-touch"));
+      label.classList.add("hover-touch");
+    });
   });
 
-});
   const inputs = optionsEl.querySelectorAll("input");
   
   if (currentAnswer !== null) {
-    showAnswerResult(q, currentAnswer, inputs, current);
+    // JIKA MODE UJIAN DAN BELUM SELESAI
+    if (window.bentukSoalMode === "UJIAN" && !window.ujianSudahSelesai) {
+      inputs.forEach(input => {
+        input.disabled = true;
+        if (input.value === currentAnswer.selectedKey) {
+          input.checked = true;
+          input.closest("label").classList.add("ujian-selected");
+        }
+      });
+      feedbackEl.innerHTML = "";
+    } else {
+      // MODE LATIHAN ATAU UJIAN SUDAH SELESAI
+      showAnswerResult(q, currentAnswer, inputs, current);
+    }
   } else if (!isReadonlyMode) {
     inputs.forEach(input => {
       input.addEventListener("click", () => {
@@ -1458,10 +1469,27 @@ document.querySelectorAll("#options label").forEach(label => {
         }
 
         inputs.forEach(inp => inp.disabled = true);
-        document.getElementById(`nav-btn-${current}`).classList.add("answered");
+        const navBtnCurrent = document.getElementById(`nav-btn-${current}`);
 
-        showAnswerResult(q, userAnswers[current], inputs, current);
+        // PERCABANGAN: UJIAN vs LATIHAN
+        if (window.bentukSoalMode === "UJIAN" && !window.ujianSudahSelesai) {
+          // 👉 MODE UJIAN
+          input.closest("label").classList.add("ujian-selected");
+          if (navBtnCurrent) {
+            navBtnCurrent.classList.remove("answered", "correct-answer", "wrong-answer");
+            navBtnCurrent.classList.add("ujian-answered");
+          }
+          feedbackEl.innerHTML = "";
+        } else {
+          // 👉 MODE LATIHAN
+          if (navBtnCurrent) {
+            navBtnCurrent.classList.add("answered");
+          }
+          showAnswerResult(q, userAnswers[current], inputs, current);
+        }
+
         saveQuizState();
+
         if (userAnswers.every(ans => ans !== null)) {
           clearInterval(timerInterval);
           showSummary();
@@ -1470,7 +1498,6 @@ document.querySelectorAll("#options label").forEach(label => {
     });
   }
 }
-
 
 function showAnswerResult(q, answerObj, inputs, index) {
   const { isCorrect, selectedKey } = answerObj;
@@ -1625,20 +1652,109 @@ Jam   : ${jamSelesai}
           });
         };
 
-          Promise.all([kirimWA(nomorAyah), kirimWA(nomorIbu), kirimWA(nomorAnak)])
+Promise.all([kirimWA(nomorAyah), kirimWA(nomorIbu), kirimWA(nomorAnak)])
             .then(() => {
-              alert(`Kuis selesai!\nNilai: ${nilai}\nBenar: ${jumlahBenar}, Salah: ${jumlahSalah}`);
-              tampilkanLeaderboard();
-            }).catch(() => tampilkanLeaderboard());
-        }).catch(() => tampilkanLeaderboard());
+              selesaiKuisAksi(nilai, jumlahBenar, jumlahSalah);
+            }).catch(() => {
+              selesaiKuisAksi(nilai, jumlahBenar, jumlahSalah);
+            });
+        }).catch(() => {
+          selesaiKuisAksi(nilai, jumlahBenar, jumlahSalah);
+        });
     });
   });
-  localStorage.removeItem("quizState");
 
-sessionStorage.removeItem(
-  "quizActive"
-);
+  localStorage.removeItem("quizState");
+  sessionStorage.removeItem("quizActive");
 }
+
+// 🟢 FUNGSI PENYELESAIAN KUIS (LATIHAN vs UJIAN)
+function selesaiKuisAksi(nilai, jumlahBenar, jumlahSalah) {
+  if (window.bentukSoalMode === "UJIAN") {
+    window.ujianSudahSelesai = true; // Tandai ujian selesai
+
+    // 1. Ubah semua tombol nomor soal dari Ungu menjadi Biru (Benar) / Merah (Salah)
+    questions.forEach((q, idx) => {
+      const btn = document.getElementById(`nav-btn-${idx}`);
+      if (btn && userAnswers[idx]) {
+        btn.classList.remove("ujian-answered", "answered");
+        btn.classList.add(userAnswers[idx].isCorrect ? "correct-answer" : "wrong-answer");
+      }
+    });
+
+    // 2. Tambahkan tombol khusus "LIHAT LEADERBOARD" di panel navigasi kanan bawah
+    if (!document.getElementById("btn-leaderboard-ujian")) {
+      const navControls = document.createElement("div");
+      navControls.className = "nav-controls";
+      navControls.id = "btn-leaderboard-ujian";
+      navControls.innerHTML = `
+        <button type="button" style="background: linear-gradient(135deg, #f59e0b, #d97706) !important; color: white !important; width: 100% !important; border: none !important; margin-top: 10px;" onclick="tampilkanLeaderboard()">
+          🏆 LIHAT LEADERBOARD
+        </button>
+      `;
+      navigation.appendChild(navControls);
+    }
+
+    // 3. Notifikasi nilai & info bahwa pembahasan sudah terbuka
+    alert(`🎉 UJIAN SELESAI!\n\nNilai Kamu: ${nilai}\nBenar: ${jumlahBenar} | Salah: ${jumlahSalah}\n\nKunci jawaban dan pembahasan seluruh soal sekarang sudah dibuka.\nSilakan klik nomor-nomor soal untuk mempelajari pembahasannya.`);
+
+    // 4. Muat ulang nomor aktif agar langsung memunculkan kunci & pembahasannya
+    loadQuestion(current);
+
+  } else {
+    // Mode LATIHAN: langsung tampilkan alert dan buka Leaderboard
+    alert(`Kuis selesai!\nNilai: ${nilai}\nBenar: ${jumlahBenar}, Salah: ${jumlahSalah}`);
+    tampilkanLeaderboard();
+  }
+}
+
+
+
+// ==============================================================
+// 🟢 SALIN / TEMPELKAN KODE FUNGSI DI SINI:
+// ==============================================================
+function selesaiKuisAksi(nilai, jumlahBenar, jumlahSalah) {
+  if (window.bentukSoalMode === "UJIAN") {
+    window.ujianSudahSelesai = true; // Tandai ujian selesai
+
+    // 1. Buka semua warna nomor tombol: Ubah ungu menjadi Biru (Benar) atau Merah (Salah)
+    questions.forEach((q, idx) => {
+      const btn = document.getElementById(`nav-btn-${idx}`);
+      if (btn && userAnswers[idx]) {
+        btn.classList.remove("ujian-answered", "answered");
+        btn.classList.add(userAnswers[idx].isCorrect ? "correct-answer" : "wrong-answer");
+      }
+    });
+
+    // 2. Tambahkan tombol khusus "LIHAT LEADERBOARD" di navigasi kanan bawah
+    if (!document.getElementById("btn-leaderboard-ujian")) {
+      const navControls = document.createElement("div");
+      navControls.className = "nav-controls";
+      navControls.id = "btn-leaderboard-ujian";
+      navControls.innerHTML = `
+        <button type="button" style="background: linear-gradient(135deg, #f59e0b, #d97706) !important; color: white !important; width: 100% !important; border: none !important;" onclick="tampilkanLeaderboard()">
+          🏆 LIHAT LEADERBOARD
+        </button>
+      `;
+      navigation.appendChild(navControls);
+    }
+
+    // 3. Beri notifikasi hasil & informasi bahwa pembahasan telah terbuka
+    alert(`🎉 UJIAN SELESAI!\n\nNilai Kamu: ${nilai}\nBenar: ${jumlahBenar} | Salah: ${jumlahSalah}\n\nKunci jawaban dan pembahasan seluruh soal sekarang sudah dibuka. Silakan klik nomor soal untuk mempelajarinya.`);
+
+    // 4. Muat ulang soal yang aktif agar langsung memunculkan kunci & pembahasannya
+    loadQuestion(current);
+
+  } else {
+    // Mode LATIHAN: langsung tampilkan alert dan buka leaderboard seperti biasa
+    alert(`Kuis selesai!\nNilai: ${nilai}\nBenar: ${jumlahBenar}, Salah: ${jumlahSalah}`);
+    tampilkanLeaderboard();
+  }
+}
+// ==============================================================
+
+
+
 
 
 function tampilkanLeaderboard() {
@@ -1962,6 +2078,10 @@ window.addEventListener("load", async () => {
   babInput.value =
     state.bab || "";
 
+    if (state.bentukSoal && bentukSoalInput) {
+    bentukSoalInput.value = state.bentukSoal;
+  }
+   
   if (
     typeof updatePaketDropdown ===
     "function"
@@ -2838,5 +2958,16 @@ document.addEventListener("click", function (e) {
   if (pageDetail) {
     pageDetail.style.display = "block";
     window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+});
+// ==============================================================
+// 🟢 TEMPELKAN KODE TOMBOL LEADERBOARD DI SINI (PALING BAWAH):
+// ==============================================================
+document.addEventListener("DOMContentLoaded", () => {
+  const btnLeaderboard = document.getElementById("btn-kembali-leaderboard");
+  if (btnLeaderboard) {
+    btnLeaderboard.addEventListener("click", () => {
+      window.tampilkanHalaman("beranda");
+    });
   }
 });
